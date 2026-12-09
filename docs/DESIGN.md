@@ -1,0 +1,121 @@
+# MarketGPT design brief: glass and space (UI polish pass)
+
+Status: **draft, waiting for a direction pick.** Nothing below is built yet.
+
+## What we're making
+
+A calm, precise analytics workspace that feels physical: surfaces have weight, light catches their edges, and motion settles the way objects do. The data stays the hero. Glass is for chrome and containers, never behind a dense table or chart.
+
+## Research, briefly
+
+**The liquid-glass reference (bilalgursen/liquid-glass, MIT)** uses two techniques:
+1. **WebGL2 lenses per control.** Buttons, switches and sliders are canvases that draw their own track and label, then bend *that* through a shader (bevel, refraction, frost, rim, caustic) with springs (`omega`/`zeta`; hover swell 17/0.42 and 12/0.34 so width and height wobble out of phase). The lens bends only what the control draws itself, not the page behind it.
+2. **Page glass with SVG displacement.** A signed-distance function of the shape is baked into a displacement map (R/G = x/y offset, strongest at the rim, `ratio^8` falloff). `backdrop-filter: url(#filter)` with `feDisplacementMap` then bends the live page under a DOM element.
+
+**We won't install the kit.** Its own rules forbid editing its files, it needs two beta packages (`@ui-sdk/core`, `@ui-sdk/react`) plus an icon set, and it would duplicate the Radix/shadcn controls whose keyboard and ARIA behaviour we already rely on. We'll implement the documented *technique* ourselves, in a small `components/glass/` module, and credit it.
+
+**Browser support (caniuse, kube.io):** plain `backdrop-filter` (blur, saturate) works in current Chrome, Safari and Firefox. `backdrop-filter: url(#svg)` refraction **renders only in Chromium.** Safari and Firefox get a frosted fallback with the same rim and specular light, just without the bend. Any ancestor with `opacity < 1`, `filter`, `mask` or `will-change` becomes a *backdrop root* and blinds the glass inside it; the layout has to avoid that.
+
+**Design-engineering practice** (Vercel interface guidelines, Emil Kowalski, Rauno Freiberg):
+- **What to animate:** only `transform` and `opacity`, never `transition: all`.
+- **Duration:** under 300ms for UI motion.
+- **Interruptibility:** every animation can be cancelled or redirected mid-flight, so we use springs, which retarget from the current velocity.
+- **Keyboard actions:** don't animate keyboard-initiated actions. ⌘K and arrow keys respond instantly.
+- **Interaction states:** `:focus-visible` rings, hover and press have *more* contrast than rest, hit targets ≥24px (44px on touch), and motion originates from its trigger.
+- **Numbers and alignment:** tabular numerals for anything compared; optical ±1px alignment over geometric.
+- **Depth:** at least 2 shadow layers, semi-transparent hairline borders, concentric radii (child ≤ parent).
+- **Dark mode:** `color-scheme: dark`.
+- **Reduced motion:** swaps movement for a short fade.
+
+**The key insight for this product.** On a near-black starfield, *blur barely shows*: blurred black with a few dots is still black. What makes glass read on dark is **edge light** (a 1px rim, a specular highlight that follows the light source) and **refraction at the rim** (stars visibly kink as an edge passes over them). Blur is also the expensive part: every blurred layer recomputes whenever the animated canvas behind it changes. So most surfaces get *rim-lit glass* without a backdrop blur, and real refraction is spent on the few pieces that move.
+
+## Two directions
+
+### A. "Orbit" (bolder)
+
+- **Refraction:** on the sidebar edge, top bar, ⌘K panel, menus, and the sliding tab, switch and slider lenses. KPI tiles refract at their rim on hover.
+- **Starfield:** a denser field (about 1 star per 2,500 px² on desktop) with slow parallax drift in two depth layers and a soft twinkle. The cursor leaves a **visible tracer**: a short fading trail of brightened stars, and stars within about 120px lean 2–4px away from the pointer and spring back.
+- **Specular light:** a highlight on every glass edge tracks the cursor (light direction = pointer angle from the element centre).
+- **Motion:** springs with a little life (`bounce: 0.15–0.25`) on lenses and entrances. Page sections arrive in a choreographed stagger (40ms, max 8 items). The copilot's tiles "breathe" a travelling rim light while the agent works.
+- **Brand glow:** kept as a faint nebula behind the starfield, tinted by `--brand`.
+- **Risk:** more GPU work; on low-end laptops the tracer and parallax may drop frames, so it needs a frame-time governor that halves star count if frames run over 20ms.
+
+### B. "Observatory" (quieter), **recommended**
+
+- **Refraction:** only where something *moves*: the tab indicator lens, switch knob, slider thumb, ⌘K panel and open menus. Static chrome (sidebar, top bar, tiles) is rim-lit glass: a translucent fill, hairline border, inner top highlight and a soft specular sheen, with no blur and no bend.
+- **Starfield:** sparse (about 1 star per 6,000 px² on desktop, ¼ of that on mobile), one depth layer, twinkle at low amplitude (opacity ±25%, 3–7s periods, randomised phase). The cursor **tracer is subtle**: stars within about 90px brighten and drift up to 2px along the pointer's motion, then ease back over about 600ms. The effect reads as a faint wake, not a trail line.
+- **Specular light:** follows the cursor only on the element under it (and the ⌘K panel). Elsewhere it is fixed from the top-left.
+- **Motion:** critically damped springs (`bounce: 0`) for everything except the moving lenses, which get `bounce: 0.15` so they settle like liquid. Entrances are a single 6px rise plus fade, stagger 30ms, max 6 items, first page load only, never on navigation back.
+- **No nebula:** the brand colour appears only in the active state, the focus ring and the copilot accent.
+- **Why recommended:** a dashboard is looked at for minutes, not seconds. Quiet chrome keeps attention on numbers, and the effect earns its "wow" on interaction (the lens sliding between tabs, ⌘K opening over the stars) rather than at rest. It is also the safer path to Lighthouse ≥90 and AA contrast.
+
+Both directions share everything below.
+
+## Tokens (shared; values differ per direction only where noted)
+
+**Colour (dark):**
+| Token | Value | Use |
+|---|---|---|
+| `--space` | `oklch(0.085 0.008 275)` | page background behind the starfield |
+| `--star` | `oklch(0.97 0.01 250)` | star core, at 35–90% alpha |
+| `--glass-fill` | `oklch(1 0 0 / 4%)` (B), `/ 6%` (A) | chrome surfaces |
+| `--glass-fill-strong` | `oklch(0.16 0.01 275 / 88%)` | **data surfaces**: charts, tables, SQL, copilot answers. Near-opaque, so contrast never depends on what's behind |
+| `--glass-rim` | `oklch(1 0 0 / 9%)` | 1px border |
+| `--glass-highlight` | `oklch(1 0 0 / 14%)` | inset top edge (`inset 0 1px 0`) |
+| `--glass-specular` | radial white at 10% (B), 16% (A) | moving sheen, `mix-blend-mode: plus-lighter` |
+| `--glass-shadow` | `0 1px 1px oklch(0 0 0 / 40%), 0 8px 24px -8px oklch(0 0 0 / 60%)` | two layers |
+
+Text on glass uses the existing `--foreground` and `--muted-foreground`. With the fill floor above, measured against the brightest star alpha, both clear 4.5:1 (body) and 3:1 (large or UI). This will be verified with real measurements, not assumed. Status colours and platform series stay as they are; they were CVD-validated.
+
+**Radius (concentric):** panels 20px, tiles and cards 16px, controls 10px, chips and badges 6px, lens = control radius minus its 3px inset.
+
+**Blur and refraction:** frosted fallback `blur(16px) saturate(150%)`. Refraction displacement scale is 18px at the rim with `ratio^6` falloff; the bevel is 30% of the smaller half-size. At most **3 refracting layers on screen at once**, and none on mobile; there, everything is rim-lit.
+
+**Springs (Motion, `type: "spring"`):**
+| Preset | Settings | Use |
+|---|---|---|
+| `snap` | `visualDuration 0.18, bounce 0` | press, hover, toggles |
+| `glide` | `visualDuration 0.32, bounce 0` | panels, popovers, ⌘K |
+| `lens` | `visualDuration 0.36, bounce 0.15` (A: 0.25) | sliding tab, switch and slider lenses |
+| `settle` | `visualDuration 0.5, bounce 0` | page entrance |
+
+**Durations:** colour and opacity hover 120ms ease-out; press feedback immediate (`scale 0.97` on pointer-down, my choice, not from the sources); entrance ≤ 250ms; stagger 30ms (B) or 40ms (A); reduced motion means a 150ms fade only, starfield static, no tracer, refraction kept but never animated.
+
+**Type:** Inter, as now. Tabular numerals on every metric, table and axis. Tracking `-0.02em` for headings ≥ 24px and `+0.04em` for small caps labels. No new font.
+
+## Component plan (`components/glass/*`)
+
+- **`GlassSurface`:** the primitive. `variant: chrome | data | floating`, `refract?: boolean`, and a pointer-tracked specular via CSS variables (`--lx`, `--ly`), updated on `pointermove` with rAF, no React re-render.
+- **`useRefraction(ref, shape)`:** builds the displacement map for an element's size (cached by size and radius) and registers one SVG `<filter>`; Chromium only, detected once.
+- **`Starfield`:** one fixed `<canvas>` behind the app. Canvas 2D (no WebGL needed at these densities), DPR-capped at 2, started after first paint and idle, paused on `visibilitychange` and when off-screen, static under reduced motion or `?static`, and not rendered in print.
+- **Restyled shadcn parts:** Button (glass and solid variants), Tabs (sliding lens via shared `layoutId`), Switch (knob lens), Slider (thumb lens), Popover, DropdownMenu, Select and Command (floating glass), Sidebar (chrome glass), KPI tiles (chrome glass with data-strong inner value area). Radix keeps all keyboard and ARIA behaviour.
+- **"Agentic" tiles:** a rim light that travels the tile border *only while an agent task runs* (copilot streaming, report regenerating). It stops at rest, so it carries information.
+- **Print and portal PDF:** a `@media print` reset removes glass, starfield, shadows and blur. The portal gets glass chrome but keeps data surfaces solid.
+
+## Light mode
+
+Recommended: keep the toggle. Light becomes "paper": no starfield, glass turns to white frost with a soft shadow, and all the same primitives and springs apply. The starfield and refraction are dark-mode features.
+
+## What NOT to do
+
+- No glass behind tables, charts, SQL or long text; those sit on `--glass-fill-strong`.
+- No gradient text, animated gradient borders, glowing blobs, or purple-blue "AI" haze. (The current `.text-gradient-brand` on the landing gets toned down.)
+- No `transition: all`, no animating width, height, top or left, no layout shift from motion.
+- No bounce on data: numbers, chart bars and table rows never overshoot.
+- No motion on keyboard-initiated actions (⌘K opens instantly, arrow keys move instantly), and nothing that blocks input while animating.
+- No parallax tilt on cards, no cursor-following blob, no custom cursor.
+- No Apple names, icons, logos or copied assets. The look is *inspired by* iOS 26's material, built from public techniques.
+- No new runtime dependencies. Motion, Tailwind and Radix already cover this.
+- No more than 3 refracting layers at once, and none on mobile.
+
+## Quality bars (from the request)
+
+- **Performance:** Lighthouse ≥ 90 on the overview, no CLS from motion, starfield ≤ 2ms per frame on a mid laptop, paused when hidden.
+- **Accessibility:** WCAG AA on glass (measured), visible focus rings, keyboard-complete menus, tabs and sliders, and full reduced motion (`MotionConfig` and `?static` still work).
+- **Responsive:** desktop and 375px, no horizontal overflow.
+- **No regressions:** snapshot fallback, copilot streaming, verifier chips, client portal and print/PDF (plain).
+- **Landing footer:** keeps "concept build, not affiliated with YPoint Combinator".
+
+## Credits
+
+Refraction technique: bilalgursen/liquid-glass (MIT) and the kube.io write-up on SVG displacement liquid glass. Interaction rules: Vercel Web Interface Guidelines, Emil Kowalski, Rauno Freiberg.
