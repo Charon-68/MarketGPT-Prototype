@@ -90,7 +90,7 @@ export function FactChip({ fact, id, currency, children }: { fact?: Fact; id: st
           onMouseEnter={() => hover(true)}
           onMouseLeave={() => hover(false)}
           className={cn(
-            "tabular inline cursor-pointer rounded-[0.3em] px-[0.22em] py-[0.02em] font-semibold [box-decoration-break:clone] transition-colors",
+            "tabular inline cursor-pointer rounded-[0.3em] px-[0.22em] py-[0.02em] font-semibold [box-decoration-break:clone]",
             missing
               ? "bg-[color-mix(in_oklch,var(--warning)_14%,transparent)] shadow-[inset_0_-1.5px_0_var(--warning)]"
               : "bg-[color-mix(in_oklch,var(--brand)_14%,transparent)] shadow-[inset_0_-1.5px_0_color-mix(in_oklch,var(--brand)_70%,transparent)] hover:bg-[color-mix(in_oklch,var(--brand)_26%,transparent)]",

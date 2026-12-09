@@ -70,7 +70,7 @@ function PromptVersion({ version, active, text }: { version: string; active: boo
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <CollapsibleTrigger asChild>
-        <button className="hover:bg-muted/40 flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors">
+        <button className="hover:bg-muted/40 flex w-full items-center gap-3 px-4 py-2.5 text-left">
           <ChevronRight className={cn("text-muted-foreground size-4 transition-transform", open && "rotate-90")} />
           <span className="font-mono text-sm">{version}</span>
           {active ? <StatusBadge tone="pass" label="Active" /> : <span className="text-muted-foreground text-[11px]">inactive</span>}

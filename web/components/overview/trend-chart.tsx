@@ -27,7 +27,8 @@ type Row = Record<string, number | string | null>;
  * platform so the total is the stack height; ratios are one line per platform plus
  * a dashed blended line, because ratios can't be stacked.
  */
-export function TrendChart({ hasRevenue }: { hasRevenue: boolean }) {
+/** `hasRevenue` is undefined until the client or data says which goal applies. */
+export function TrendChart({ hasRevenue }: { hasRevenue: boolean | undefined }) {
   const metrics = METRICS.filter((m) => hasRevenue || !["revenue", "roas"].includes(m.key));
   const [metric, setMetric] = useState("spend");
   const m = metrics.find((x) => x.key === metric) ?? metrics[0];
@@ -65,6 +66,11 @@ export function TrendChart({ hasRevenue }: { hasRevenue: boolean }) {
         <SectionTitle
           hint={m.additive ? "Stacked by platform: the top edge is the total" : "Per platform, dashed = blended across platforms"}
           right={
+            // Until the goal is known, hold the tabs' height instead of showing the wrong set
+            // (the lead-gen tabs used to swap for the revenue ones and shift the row).
+            hasRevenue === undefined ? (
+              <div className="h-8 w-80 max-w-full" aria-hidden />
+            ) : (
             <Tabs value={m.key} onValueChange={setMetric} className="max-w-full overflow-x-auto">
               <TabsList className="h-8">
                 {metrics.map((x) => (
@@ -74,6 +80,7 @@ export function TrendChart({ hasRevenue }: { hasRevenue: boolean }) {
                 ))}
               </TabsList>
             </Tabs>
+            )
           }
         >
           Daily trend

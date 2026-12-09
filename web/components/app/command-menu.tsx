@@ -5,7 +5,7 @@ import { apiGet } from "@/lib/api";
 import { Bot, Building2, Moon, Palette } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { NAV_DATA, NAV_MAIN } from "@/components/app/nav";
 import { useScopedHref } from "@/components/app/scoped-link";
@@ -57,19 +57,33 @@ export function CommandMenu({ open, setOpen }: { open: boolean; setOpen: (v: boo
     return () => document.removeEventListener("keydown", down);
   }, [open, setOpen]);
 
+  const [search, setSearch] = useState("");
+  const typed = search.trim();
+  const setOpenAndClear = (v: boolean) => {
+    if (!v) setSearch("");
+    setOpen(v);
+  };
   const run = (fn: () => void) => {
-    setOpen(false);
+    setOpenAndClear(false);
     fn();
   };
+  const ask = (q: string) => run(() => router.push(scoped(`/workspace/copilot?q=${encodeURIComponent(q)}`)));
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} title="Command menu" description="Jump anywhere or ask the copilot">
-      <CommandInput placeholder="Type a page, client, or a question for the copilot…" />
+    <CommandDialog open={open} onOpenChange={setOpenAndClear} title="Command menu" description="Jump anywhere or ask the copilot">
+      <CommandInput value={search} onValueChange={setSearch} placeholder="Type a page, client, or a question for the copilot…" />
       <CommandList>
-        <CommandEmpty>No match. Press enter in the Copilot to ask anything.</CommandEmpty>
+        {typed.length < 2 && <CommandEmpty>No page or client matches. Type a question to ask the copilot.</CommandEmpty>}
         <CommandGroup heading="Ask the copilot">
+          {/* Whatever was typed can always be asked, so a search never dead-ends in "no match". */}
+          {typed.length >= 2 && (
+            <CommandItem forceMount value={`ask-typed ${typed}`} onSelect={() => ask(typed)}>
+              <Bot />
+              <span className="truncate">Ask: “{typed}”</span>
+            </CommandItem>
+          )}
           {starters.map((q) => (
-            <CommandItem key={q} value={`ask ${q}`} onSelect={() => run(() => router.push(scoped(`/workspace/copilot?q=${encodeURIComponent(q)}`)))}>
+            <CommandItem key={q} value={`ask ${q}`} onSelect={() => ask(q)}>
               <Bot />
               {q}
             </CommandItem>

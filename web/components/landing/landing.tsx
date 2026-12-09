@@ -162,7 +162,7 @@ function Hero() {
             binds every figure it writes to the SQL that produced it.
           </motion.p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button size="lg" className="h-11 px-5 text-[15px]" asChild>
+            <Button size="lg" className="h-12 gap-2 px-7 text-base sm:h-13" asChild>
               <Link href={DEMO_HREF}>
                 Open the demo workspace <ArrowRight />
               </Link>
@@ -285,7 +285,7 @@ function CTA() {
           exports, injected anomalies and known response curves. Click any number to see where it came from.
         </p>
         <div className="mt-8 flex justify-center">
-          <Button size="lg" className="h-11 px-5 text-[15px]" asChild>
+          <Button size="lg" className="h-12 gap-2 px-7 text-base sm:h-13" asChild>
             <Link href={DEMO_HREF}>
               Open the demo workspace <ArrowRight />
             </Link>

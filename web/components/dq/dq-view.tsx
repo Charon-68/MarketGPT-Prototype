@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Bot, CheckCircle2, Info, TriangleAlert, XCircle } from "lucide-react";
+import { Bot, CheckCircle2, Info, TriangleAlert, XCircle } from "lucide-react";
 import { motion } from "motion/react";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -12,6 +12,7 @@ import { ReconciliationChart } from "@/components/dq/reconciliation-chart";
 import { StatusBadge, statusText, type StatusTone } from "@/components/dq/status";
 import { healthScore, type DqResponse, type Lineage, type Reconciliation } from "@/components/dq/types";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/app/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentClient } from "@/hooks/use-api";
@@ -54,12 +55,7 @@ export function DataQualityView() {
         }
       />
 
-      {(dq.error || recon.error) && (
-        <Card className="mb-6 flex-row items-center gap-3 border-[var(--critical)]/40 p-4 text-sm">
-          <AlertCircle className="size-4 text-[var(--critical)]" />
-          Could not load data-quality results: {((dq.error || recon.error) as Error).message}
-        </Card>
-      )}
+      {(dq.error || recon.error) && <ErrorState what="Data-quality results" error={dq.error || recon.error} onRetry={() => Promise.all([dq.refetch(), recon.refetch()])} />}
 
       <SummaryStrip data={dq.data} />
 

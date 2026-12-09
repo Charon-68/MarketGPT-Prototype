@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle } from "lucide-react";
+import {} from "lucide-react";
 import { motion } from "motion/react";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 
@@ -13,6 +13,7 @@ import { AnomalyEvalCard } from "@/components/evals/anomaly-eval";
 import { CopilotEvalCard } from "@/components/evals/copilot-eval";
 import { PromptLibrary } from "@/components/evals/prompt-library";
 import { pct, type EvalsResponse, type PromptsResponse, type Telemetry } from "@/components/evals/types";
+import { ErrorState } from "@/components/app/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -42,12 +43,7 @@ export function EvalsView() {
         }
       />
 
-      {evals.error && (
-        <Card className="mb-6 flex-row items-center gap-3 border-[var(--critical)]/40 p-4 text-sm">
-          <AlertCircle className="size-4 text-[var(--critical)]" />
-          Could not load eval results: {(evals.error as Error).message}
-        </Card>
-      )}
+      {evals.error && <ErrorState what="Eval results" error={evals.error} onRetry={evals.refetch} />}
 
       <Hero data={d} />
 

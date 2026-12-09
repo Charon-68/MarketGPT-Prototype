@@ -1,9 +1,11 @@
 "use client";
 
 import { AlertCircle, CornerDownRight, KeyRound, PlayCircle, Radio, RotateCcw, Sparkles } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
+import { DUR, EASE } from "@/lib/motion";
+import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
 
 import { AnswerChart } from "./answer-chart";
@@ -51,8 +53,9 @@ export function TurnView({
         </div>
         <div className="min-w-0 flex-1 space-y-3">
           {turn.status && (
-            <div className="flex items-center gap-2 text-sm" role="status" aria-live="polite">
-              <Shimmer>{turn.status}…</Shimmer>
+            // aria-live sits on the container, so each new status is announced once.
+            <div className="relative flex items-center gap-2 text-sm" role="status" aria-live="polite">
+              <StatusSwap text={`${turn.status}…`} />
             </div>
           )}
 
@@ -85,7 +88,7 @@ function Answer({ a, elapsedMs, onAsk, isLast }: { a: CopilotAnswer; elapsedMs?:
       {a.chart && a.chart.type !== "none" && <AnswerChart spec={a.chart} calls={a.calls} currency={a.currency} />}
 
       <div className="flex flex-wrap items-center gap-2">
-        <VerificationBadge v={a.verification} />
+        <VerificationBadge v={a.verification} celebrate={isLast} />
         {a.replayed ? (
           <span className="border-border text-muted-foreground inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-xs" title="A recorded answer replayed with the same tool calls; numbers are from the warehouse at record time">
             <PlayCircle className="size-3.5" aria-hidden /> Replayed · recorded
@@ -192,6 +195,34 @@ function TurnError({ turn, recorded, onAsk }: { turn: Turn; recorded: string[]; 
 
 
 /** Status text with a soft moving highlight while the copilot works. */
+const STATUS_HIDDEN = { opacity: 0, y: 4, filter: "blur(2px)" };
+const STATUS_GONE = { opacity: 0, y: -4, filter: "blur(2px)" };
+
+/** "Connecting" → "Checking anomalies…": the new line blurs in as the old one blurs out (≤180ms). */
+function StatusSwap({ text }: { text: string }) {
+  const still = useStill();
+  if (still) return <span className="text-muted-foreground font-medium">{text}</span>;
+  // The live region announces only the sr-only copy; lines still fading out stay silent.
+  return (
+    <>
+    <span className="sr-only">{text}</span>
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.span
+        key={text}
+        initial={STATUS_HIDDEN}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        exit={STATUS_GONE}
+        transition={{ duration: DUR.quick, ease: EASE.out }}
+        className="inline-block"
+        aria-hidden
+      >
+        <Shimmer>{text}</Shimmer>
+      </motion.span>
+    </AnimatePresence>
+    </>
+  );
+}
+
 function Shimmer({ children }: { children: React.ReactNode }) {
   return (
     <motion.span

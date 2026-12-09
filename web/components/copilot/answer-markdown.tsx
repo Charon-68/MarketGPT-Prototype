@@ -20,13 +20,14 @@ export function AnswerMarkdown({ markdown, facts }: { markdown: string; facts: R
         </a>
       );
     },
-    p: ({ children }) => <p className="my-2.5 first:mt-0 last:mb-0">{children}</p>,
-    ul: ({ children }) => <ul className="my-2.5 list-disc space-y-1.5 pl-5 marker:text-[var(--muted-foreground)]">{children}</ul>,
-    ol: ({ children }) => <ol className="my-2.5 list-decimal space-y-1.5 pl-5 marker:text-[var(--muted-foreground)]">{children}</ol>,
+    p: ({ children }) => <p className="my-2.5 first:mt-0 last:mb-0 [:is(h3,h4)+&]:mt-1.5">{children}</p>,
+    ul: ({ children }) => <ul className="my-2.5 [:is(h3,h4)+&]:mt-1.5 list-disc space-y-1.5 pl-5 marker:text-[var(--muted-foreground)]">{children}</ul>,
+    ol: ({ children }) => <ol className="my-2.5 [:is(h3,h4)+&]:mt-1.5 list-decimal space-y-1.5 pl-5 marker:text-[var(--muted-foreground)]">{children}</ol>,
     strong: ({ children }) => <strong className="text-foreground font-semibold">{children}</strong>,
-    h1: ({ children }) => <h3 className="mt-4 mb-2 text-base font-semibold first:mt-0">{children}</h3>,
-    h2: ({ children }) => <h3 className="mt-4 mb-2 text-base font-semibold first:mt-0">{children}</h3>,
-    h3: ({ children }) => <h4 className="mt-3 mb-1.5 text-sm font-semibold first:mt-0">{children}</h4>,
+    // Headings sit closer to what they introduce than to what came before (proximity).
+    h1: ({ children }) => <h3 className="mt-6 mb-1.5 text-base font-semibold first:mt-0">{children}</h3>,
+    h2: ({ children }) => <h3 className="mt-6 mb-1.5 text-base font-semibold first:mt-0">{children}</h3>,
+    h3: ({ children }) => <h4 className="mt-5 mb-1 text-sm font-semibold first:mt-0">{children}</h4>,
     code: ({ children }) => <code className="bg-muted rounded px-1 py-0.5 font-mono text-[0.85em]">{children}</code>,
     table: ({ children }) => (
       <div className="my-3 overflow-x-auto rounded-lg border">

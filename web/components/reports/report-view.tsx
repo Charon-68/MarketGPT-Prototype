@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, CircleAlert, Link2, ListChecks, Loader2, Printer, RefreshCw, Sparkles } from "lucide-react";
+import { CircleAlert, Link2, ListChecks, Loader2, Printer, RefreshCw, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { copyPortalLink } from "@/components/reports/portal-link";
 import { ModeBadge, VerificationBadge } from "@/components/reports/report-meta";
 import { delta, kpisFor, type Report, type ReportSection } from "@/components/reports/types";
 import { Button } from "@/components/ui/button";
+import { ErrorState } from "@/components/app/error-state";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -27,7 +28,7 @@ export function ReportView() {
   const { client } = useScope();
   const qc = useQueryClient();
   const key = ["report", client];
-  const { data, isLoading, error } = useQuery({ queryKey: key, queryFn: () => apiGet<Report>(`/api/report${qs({ client })}`) });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: key, queryFn: () => apiGet<Report>(`/api/report${qs({ client })}`) });
   const [regenerating, setRegenerating] = useState(false);
   const [copying, setCopying] = useState(false);
 
@@ -65,7 +66,8 @@ export function ReportView() {
           <>
             <SqlSheet sql={data ? Object.values(data.sql) : undefined} />
             <Button variant="outline" size="sm" onClick={regenerate} disabled={regenerating || !data}>
-              {regenerating ? <Loader2 className="animate-spin" /> : <RefreshCw />} Regenerate
+              {regenerating ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <RefreshCw />}
+              {regenerating ? "Regenerating…" : "Regenerate report"}
             </Button>
             <Button
               variant="outline"
@@ -88,14 +90,9 @@ export function ReportView() {
         }
       />
 
-      {error && (
-        <Card className="mb-6 flex-row items-center gap-3 border-[var(--critical)]/40 p-4 text-sm">
-          <AlertCircle className="size-4 text-[var(--critical)]" />
-          Could not load the report: {(error as Error).message}
-        </Card>
-      )}
+      {error && <ErrorState what="The weekly report" error={error} onRetry={refetch} />}
 
-      {isLoading || !data ? (
+      {!data && error ? null : isLoading || !data ? (
         <div className="space-y-4">
           <Skeleton className="h-40 rounded-xl" />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
@@ -116,7 +113,8 @@ function ReportBody({ report, regenerating }: { report: Report; regenerating: bo
   const ccy = report.currency;
   const { hasRevenue, defs } = kpisFor(report);
   return (
-    <div className={cn("space-y-4 transition-opacity", regenerating && "opacity-60")}>
+    // aria-busy, not opacity: an ancestor's opacity would blind the glass tiles inside.
+    <div className="space-y-4" aria-busy={regenerating || undefined}>
       {/* Headline */}
       <Card className="relative gap-0 overflow-hidden p-0">
         <div className="brand-glow pointer-events-none absolute inset-0 opacity-40" />

@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 
 import { Sparkline } from "@/components/charts/sparkline";
 import { useLens } from "@/components/glass/use-refraction";
+import { RollingNumber } from "@/components/kpi/rolling-number";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { deltaTone, formatDelta, formatMetric } from "@/lib/format";
@@ -43,14 +44,14 @@ export function KpiCard({ kpi, currency, index = 0 }: { kpi: Kpi; currency: stri
         className="group glass-specular glass-refract-hover relative gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md [--glass-fill-data:oklch(0.14_0.01_275/62%)]"
       >
         <div className="px-4 pt-4">
-          <div className="text-muted-foreground flex items-center justify-between text-xs font-medium">
+          <div className="text-muted-foreground flex items-baseline justify-between text-xs font-medium">
             <span>{kpi.label}</span>
             <DeltaPill delta={kpi.delta_pct} goodDirection={kpi.good_direction} />
           </div>
           <Tooltip>
             <TooltipTrigger asChild>
               <div className="tabular mt-2 text-2xl font-semibold tracking-tight">
-                {formatMetric(kpi.value, kpi.format, currency, kpi.format === "currency" || kpi.format === "int")}
+                <RollingNumber value={formatMetric(kpi.value, kpi.format, currency, kpi.format === "currency" || kpi.format === "int")} />
               </div>
             </TooltipTrigger>
             <TooltipContent>
