@@ -168,3 +168,14 @@ def test_quota_on_both_models_is_a_clean_error(fake, monkeypatch):
     monkeypatch.setattr(fake, "generate_content", limited)
     with pytest.raises(llm.QuotaExhausted, match="daily request quota"):
         copilot.run("Compare ROAS by platform", "kora", lambda _e: None)
+
+
+def test_app_imports_without_dev_only_packages():
+    """Regression: the first Render deploy crashed at startup on `import httpx`, which only the
+    dev dependencies install. Import the whole app with httpx made unimportable."""
+    import subprocess
+    import sys
+
+    code = "import sys; sys.modules['httpx'] = None; import app.main"
+    r = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True, cwd=".")
+    assert r.returncode == 0, r.stderr[-800:]

@@ -19,7 +19,6 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
-import httpx
 import httpx2
 from google import genai
 from google.genai import errors, types
@@ -44,8 +43,13 @@ def _quota_message(e: Exception) -> str:
     return ("Gemini daily request quota used up (HTTP 429 RESOURCE_EXHAUSTED, per day)" if daily
             else f"Gemini per-minute request limit reached (HTTP 429 RESOURCE_EXHAUSTED{wait})")
 # Worth serving from the fallback model: overloaded (5xx after retries), timed out, or unreachable.
-TRANSIENT = (errors.ServerError, httpx.TimeoutException, httpx2.TimeoutException,
-             httpx.ConnectError, httpx2.ConnectError)
+try:  # httpx is a dev-only dependency; the production image has only httpx2 (found on the first Render deploy)
+    import httpx
+
+    _HTTPX: tuple[type[Exception], ...] = (httpx.TimeoutException, httpx.ConnectError)
+except ImportError:
+    _HTTPX = ()
+TRANSIENT = (errors.ServerError, httpx2.TimeoutException, httpx2.ConnectError, *_HTTPX)
 REFUSALS = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "MODEL_ARMOR"}
 EFFORT_LEVEL = {"low": "LOW", "medium": "MEDIUM", "high": "HIGH"}
 EFFORT_BUDGET = {"low": 1024, "medium": 4096, "high": 12000}  # Gemini 2.x uses a token budget instead
