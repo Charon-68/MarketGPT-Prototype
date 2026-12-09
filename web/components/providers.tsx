@@ -3,9 +3,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig, MotionGlobalConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { BrandProvider } from "@/components/brand/brand-provider";
+import { GlassLight } from "@/components/glass/glass-light";
+import { Starfield } from "@/components/glass/starfield";
 import { onSnapshotMode, wakeApi } from "@/lib/api";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -41,6 +43,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <BrandProvider>
           <MotionConfig reducedMotion="user">
             <TooltipProvider delayDuration={150}>
+              {/* usePathname() needs a Suspense boundary under Cache Components. */}
+              <Suspense fallback={null}>
+                <Starfield />
+              </Suspense>
+              <GlassLight />
               {children}
               <Toaster richColors position="bottom-right" />
             </TooltipProvider>

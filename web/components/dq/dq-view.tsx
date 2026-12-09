@@ -37,7 +37,7 @@ export function DataQualityView() {
           <>
             Automated checks on every ingest, reconciliation against first-party orders, and row-level lineage.
             {checkedAt && (
-              <span className="opacity-70">
+              <span className="text-muted-foreground/85">
                 {" "}
                 Last run {checkedAt.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                 {dq.data?.run_id && <span className="font-mono"> · {dq.data.run_id}</span>}

@@ -55,7 +55,7 @@ export function ReportView() {
           data ? (
             <>
               Week of {formatRange(data.range)}
-              {data.compare_range && <span className="opacity-70"> · compared with {formatRange(data.compare_range)}</span>}
+              {data.compare_range && <span className="text-muted-foreground/85"> · compared with {formatRange(data.compare_range)}</span>}
             </>
           ) : (
             " "

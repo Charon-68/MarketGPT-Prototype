@@ -4,6 +4,7 @@ import { ArrowUp, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function Composer({
   onSubmit,
@@ -44,7 +45,7 @@ export function Composer({
 
   return (
     <form
-      className="bg-card focus-within:border-ring/70 focus-within:ring-ring/20 rounded-2xl border shadow-lg shadow-black/5 transition-shadow focus-within:ring-3 dark:shadow-black/30"
+      className={cn("bg-card focus-within:border-ring/70 focus-within:ring-ring/20 relative rounded-2xl border shadow-lg shadow-black/5 transition-shadow focus-within:ring-3 dark:glass-float dark:border-transparent", busy && "glass-working")}
       onSubmit={(e) => {
         e.preventDefault();
         submit();

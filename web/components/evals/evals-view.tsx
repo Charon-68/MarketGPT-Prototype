@@ -37,7 +37,7 @@ export function EvalsView() {
         description={
           <>
             Every AI feature is scored against ground truth from the data generator, and the score is shown here, including the misses.
-            {stamp && <span className="opacity-70"> Last run {new Date(stamp).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.</span>}
+            {stamp && <span className="text-muted-foreground/85"> Last run {new Date(stamp).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.</span>}
           </>
         }
       />
