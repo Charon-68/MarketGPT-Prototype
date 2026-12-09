@@ -137,3 +137,14 @@ Format: `## YYYY-MM-DD HH:MM (local): <task id> <title>`, then **Built**, **Brok
 - A subagent noticed the engine had marked Lumen's Meta conversions *drop* during BFCM as "expected". A promotion explains surges, not drops, so only upward moves count as expected now. Anomaly precision went 0.73 → 0.76.
 - The landing briefly broke the dev build by importing a `Github` icon lucide doesn't export; its author fixed it.
 **Not verified yet:** anything that needs the Anthropic key: a live copilot answer, the AI-written report, LLM column mapping, real token and cost telemetry. Also the print-to-PDF dialog, the advisor's "hold and test" card (no client triggers it on this data), and real clipboard copy.
+
+## 2026-12-10 08:00: Deploy prep: cold-start fallback + Docker rehearsal
+**Broke (found by reasoning, then tested):** the snapshot fallback only triggered on connection errors. A sleeping Render free instance doesn't refuse connections; it holds them for about 50s while booting. So a demo on a cold API would have shown 50s of skeletons and never fallen back.
+**Fixed:**
+- GETs time out after 6s and fall back to the snapshot.
+- A single `/health` ping wakes the API; every page load sends one.
+- When the API answers, snapshot mode turns off and TanStack Query refetches everything live.
+- Views without a snapshot get one patient 60s retry.
+- `refresh=` report regeneration is exempt from the timeout.
+- Tested by stopping the API: the overview rendered from snapshots with the "Offline snapshot" badge. After the API restarted, the next navigation came back live with no badge.
+**Docker rehearsal (no local Docker):** in a scratch folder I recreated the image layout (`/srv/api` + `/srv/data`) and ran the Dockerfile's exact commands: `uv sync --frozen --no-dev --no-install-project`, the pipeline build, uvicorn. `/health`, overview, evals, advisor, report and anomalies all returned 200. What's still untested is only Render's own build environment.
