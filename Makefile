@@ -1,7 +1,7 @@
 # MarketGPT (concept build): one-command developer workflow.
 # Requires: uv (Python), pnpm (Node). Docker is not needed locally.
 
-.PHONY: help install data api web dev test lint eval snapshots build-web clean
+.PHONY: help install data api web dev test lint eval record-demo snapshots build-web clean
 
 help:
 	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-11s\033[0m %s\n",$$1,$$2}'
@@ -36,6 +36,9 @@ lint: ## Lint Python and TypeScript
 eval: ## Anomaly + advisor evals, then the copilot golden set (needs ANTHROPIC_API_KEY)
 	cd api && uv run python -m evals.anomaly_eval && uv run python -m evals.advisor_eval
 	-cd api && uv run python -m evals.run
+
+record-demo: ## Record copilot answers, AI reports and anomaly explanations for demo replay (needs ANTHROPIC_API_KEY)
+	cd api && uv run python -m app.ai.record_demo
 
 snapshots: ## Regenerate the web app's static API snapshots (API must be running)
 	cd web && pnpm snapshots

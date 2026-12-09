@@ -25,7 +25,8 @@ FAMILY = {
 }
 
 
-def run() -> dict:
+def run(write: bool = True) -> dict:
+    """Score against ground truth; write results/*_latest.json unless write=False (tests)."""
     truth = json.loads((DATA_DIR / "ground_truth" / "anomalies.json").read_text())["anomalies"]
     all_alerts = alerts_for()
     # Alerts the product itself attributes to an ingestion gap are explained, not false alarms.
@@ -53,9 +54,10 @@ def run() -> dict:
                                          for a in explained],
            "note": "Unmatched alerts are not necessarily wrong: Poisson noise can produce real-looking shifts. "
                    "Labelled truth only covers injected anomalies."}
-    path = API_DIR / "evals" / "results" / "anomaly_latest.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, indent=2))
+    if write:
+        path = API_DIR / "evals" / "results" / "anomaly_latest.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(out, indent=2))
     return out
 
 
