@@ -13,7 +13,20 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
+// Link previews need absolute URLs. Production uses the public domain; a Vercel preview
+// deployment points at itself so its own OG image is the one that renders.
+const SITE_URL =
+  process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "https://market-gpt-prototype.vercel.app";
+const SHARE_TITLE = "MarketGPT: the AI analyst for agencies that never makes up a number";
+const SHARE_DESCRIPTION =
+  "Meta, Google Ads and TikTok in one checked warehouse. Ask in plain English; every number is bound to the SQL that produced it. Concept build.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { type: "website", siteName: "MarketGPT", title: SHARE_TITLE, description: SHARE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: SHARE_TITLE, description: SHARE_DESCRIPTION },
   title: {
     default: "MarketGPT: the AI analyst agencies can trust",
     template: "%s · MarketGPT",
