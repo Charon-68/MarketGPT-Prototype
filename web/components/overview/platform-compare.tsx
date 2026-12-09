@@ -26,7 +26,7 @@ export function PlatformCompare({ hasRevenue }: { hasRevenue: boolean }) {
       <CardContent className="px-4">
         <SectionTitle hint={`Share of spend vs share of ${outcome}`}>Platforms</SectionTitle>
         {isLoading ? (
-          <Skeleton className="h-48" />
+          <Skeleton className="h-[230px]" /* three platform rows when the card is full width (below lg) */ />
         ) : (
           <div className="space-y-4">
             {rows.map((r) => {

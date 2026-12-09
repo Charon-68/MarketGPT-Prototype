@@ -38,7 +38,7 @@ export function OverviewView() {
           data ? (
             <>
               {PRESET_LABEL[preset]} · {formatRange(data.range)}
-              {data.compare_range && <span className="text-muted-foreground/85"> · compared with {formatRange(data.compare_range)}</span>}
+              {data.compare_range && <span className="text-muted-foreground/85 hidden lg:inline"> · compared with {formatRange(data.compare_range)}</span>}
             </>
           ) : (
             " "
@@ -46,7 +46,7 @@ export function OverviewView() {
         }
         actions={
           <>
-            <SqlSheet sql={data?.sql} />
+            <SqlSheet sql={data?.sql} reserve />
             <Button variant="outline" size="sm" asChild>
               <ScopedLink href="/workspace/reports">
                 <FileText /> Weekly report
@@ -70,7 +70,7 @@ export function OverviewView() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {isLoading || !data
-          ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[150px] rounded-xl" />)
+          ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[145px] rounded-xl" />)
           : kpis.map((k, i) => <KpiCard key={k!.metric} kpi={k!} currency={data.currency} index={i} />)}
       </div>
 

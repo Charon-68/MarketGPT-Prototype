@@ -18,7 +18,8 @@ export function PageHeader({
       <div className="min-w-0">
         {eyebrow && <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">{eyebrow}</div>}
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="text-muted-foreground mt-1 text-sm">{description}</p>}
+        {/* min-h keeps one line reserved while a page's description waits for data (no layout shift). */}
+        {description && <p className="text-muted-foreground mt-1 min-h-5 text-sm">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
