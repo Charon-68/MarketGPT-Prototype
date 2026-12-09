@@ -15,6 +15,7 @@ import { useClients } from "@/hooks/use-api";
 import { useScope } from "@/hooks/use-scope";
 import { apiPost } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { DUR, EASE } from "@/lib/motion";
 
 type Step = "upload" | "map" | "results";
 const STEPS: { key: Step; label: string }[] = [
@@ -23,10 +24,21 @@ const STEPS: { key: Step; label: string }[] = [
   { key: "results", label: "Review" },
 ];
 
+/** Forward slides in from the right, back from the left: 16px and a fade, no blur. */
+const STEP_MOTION = {
+  enter: (d: number) => ({ x: 16 * d, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (d: number) => ({ x: -16 * d, opacity: 0 }),
+};
+
 export function UploadView() {
   const scope = useScope();
   const { data: clients = [] } = useClients();
-  const [step, setStep] = useState<Step>("upload");
+  // The step and the direction we moved in (+1 forward, -1 back), so the next step slides in
+  // from the side we're travelling towards.
+  const [[step, dir], setNav] = useState<[Step, number]>(["upload", 1]);
+  const setStep = (next: Step) =>
+    setNav(([cur]) => [next, STEPS.findIndex((s) => s.key === next) >= STEPS.findIndex((s) => s.key === cur) ? 1 : -1]);
   const [upload, setUpload] = useState<UploadResponse | null>(null);
   const [mapping, setMapping] = useState<MappingState>({});
   const [client, setClient] = useState(scope.client);
@@ -124,13 +136,15 @@ export function UploadView() {
         })}
       </ol>
 
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="wait" initial={false} custom={dir}>
         <motion.div
           key={step}
-          initial={{ opacity: 0, y: 10, filter: "blur(2px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -6, filter: "blur(2px)" }}
-          transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
+          custom={dir}
+          variants={STEP_MOTION}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: DUR.quick, ease: EASE.out }}
         >
           {step === "upload" && <Dropzone onFile={(f) => up.mutate(f)} onSample={loadSample} busy={up.isPending || !!busyLabel} busyLabel={busyLabel ?? "Detecting platform and mapping columns…"} />}
           {step === "map" && upload && (

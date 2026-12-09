@@ -19,6 +19,7 @@ import { Slider } from "@/components/ui/slider";
 import { useClients } from "@/hooks/use-api";
 import { type Brand, BRAND_PRESETS, type BrandFont, FONT_STACKS } from "@/lib/brand";
 import { cn } from "@/lib/utils";
+import { shake } from "@/lib/shake";
 
 const FONT_LABEL: Record<BrandFont, string> = { inter: "Inter", geist: "Geist", manrope: "Manrope", serif: "Fraunces (serif)" };
 const MAX_LOGO_BYTES = 400_000;
@@ -175,12 +176,15 @@ function Swatch({ c }: { c: string }) {
 
 function ColorField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
   const [draft, setDraft] = useState(value);
+  const [touched, setTouched] = useState(false);
+  const row = useRef<HTMLDivElement>(null);
   const hex = /^#[0-9a-f]{6}$/i;
   const valid = hex.test(draft);
+  const showError = touched && !valid;
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-center gap-2">
+      <div ref={row} className="flex items-center gap-2">
         <label
           className="relative size-8 shrink-0 cursor-pointer overflow-hidden rounded-lg border shadow-sm"
           style={{ background: hex.test(value) ? value : undefined }}
@@ -204,19 +208,32 @@ function ColorField({ id, label, value, onChange }: { id: string; label: string;
             setDraft(v);
             if (hex.test(v)) onChange(v);
           }}
+          onBlur={() => {
+            // Judge the value when the person leaves the field, not on every keystroke.
+            setTouched(true);
+            if (!valid) shake(row.current);
+          }}
           aria-invalid={!valid}
+          aria-describedby={showError ? `${id}-error` : undefined}
         />
       </div>
+      {showError && (
+        <p id={`${id}-error`} role="alert" className="text-[11px] text-[var(--critical)]">
+          Use a six-digit hex colour, like #5B5BF0. The last valid colour stays applied.
+        </p>
+      )}
     </div>
   );
 }
 
 function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | null) => void }) {
   const input = useRef<HTMLInputElement>(null);
+  const row = useRef<HTMLDivElement>(null);
+  const [tooLarge, setTooLarge] = useState(false);
   return (
     <div className="space-y-1.5">
       <Label>Logo</Label>
-      <div className="flex items-center gap-2">
+      <div ref={row} className="flex items-center gap-2">
         <div className="bg-muted/50 flex h-8 min-w-8 items-center justify-center overflow-hidden rounded-lg border px-1">
           {brand.logoDataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -243,9 +260,12 @@ function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | n
             e.target.value = "";
             if (!file) return;
             if (file.size > MAX_LOGO_BYTES) {
+              setTooLarge(true);
+              shake(row.current);
               toast.error("Logo is too large", { description: "Use an image under 400 KB (it is stored in this browser)." });
               return;
             }
+            setTooLarge(false);
             const reader = new FileReader();
             reader.onload = () => {
               onChange(String(reader.result));
@@ -256,7 +276,9 @@ function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | n
           }}
         />
       </div>
-      <p className="text-muted-foreground text-[11px]">PNG, SVG, JPG or WebP under 400 KB. Stored in this browser only.</p>
+      <p role={tooLarge ? "alert" : undefined} className={cn("text-[11px]", tooLarge ? "text-[var(--critical)]" : "text-muted-foreground")}>
+        {tooLarge ? "That file is over 400 KB. " : ""}PNG, SVG, JPG or WebP under 400 KB. Stored in this browser only.
+      </p>
     </div>
   );
 }

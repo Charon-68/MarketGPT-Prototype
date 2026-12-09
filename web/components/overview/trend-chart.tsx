@@ -79,7 +79,11 @@ export function TrendChart({ hasRevenue }: { hasRevenue: boolean }) {
           Daily trend
         </SectionTitle>
         {isLoading || !data ? (
-          <Skeleton className="h-[280px] w-full" />
+          <>
+            <Skeleton className="h-[280px] w-full" />
+            {/* Holds the legend row's height so the cards below do not jump when data lands. */}
+            <div aria-hidden className="mt-2 h-4" />
+          </>
         ) : (
           <>
             <div className="h-[280px]">

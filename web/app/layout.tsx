@@ -3,6 +3,7 @@ import { Fraunces, Geist, Geist_Mono, Inter, Manrope } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { BRAND_BOOT_SCRIPT } from "@/lib/brand";
+import { MOTION_BOOT_SCRIPT } from "@/lib/motion-boot";
 
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: BRAND_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-full">
         <Providers>{children}</Providers>

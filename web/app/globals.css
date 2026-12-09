@@ -3,6 +3,10 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* shadcn's components style open/closed states with data-open:/data-closed:, but Radix marks them
+   with data-state="open"|"closed", so without these the overlay entrances never ran. */
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
 
 /*
  * Theming model (ADR-013, white-label):
@@ -140,6 +144,15 @@
   --dur-snap: 230ms;
   --dur-glide: 385ms;
   --dur-lens: 395ms;
+  /* Tweens (motion pass, DESIGN.md "Motion"). Workspace motion stays at or under 300ms. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-quick: 180ms;
+  --dur-collapse: 220ms;
+  --dur-shake: 360ms;
+  --dur-fade: 280ms;
+  --dur-letter: 320ms;
+  --stagger-letter: 20ms;
 }
 
 .dark {
@@ -191,7 +204,7 @@
   --space: oklch(0.085 0.008 275);
   --glass-fill: oklch(1 0 0 / 3.5%);
   --glass-fill-strong: oklch(0.155 0.01 275 / 90%);
-  --glass-float: oklch(0.17 0.012 275 / 72%);
+  --glass-float: oklch(0.17 0.012 275 / 82%);
   --glass-rim: oklch(1 0 0 / 9%);
   --glass-highlight: oklch(1 0 0 / 11%);
   --glass-spec: 0.11;
@@ -250,7 +263,9 @@
 @utility glass-float {
   background: var(--glass-float);
   -webkit-backdrop-filter: var(--glass-frost);
-  backdrop-filter: var(--glass-refract, var(--glass-frost));
+  /* Frost first, then the lens bends the frosted backdrop at the rim: text behind a menu or
+     popover never reads through crisply. */
+  backdrop-filter: var(--glass-frost) var(--glass-refract,);
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
     inset 0 0 0 1px var(--glass-rim),
@@ -312,6 +327,108 @@
   inherits: false;
   initial-value: 0deg;
 }
+/* ---- motion pass (DESIGN.md "Motion") ---- */
+
+/* Keyword sizes (height: auto) can interpolate in Chromium; elsewhere they snap. */
+:root {
+  interpolate-size: allow-keywords;
+}
+
+/* Collapsibles: height 0 <-> measured content height. */
+@utility animate-collapsible-down {
+  animation: collapsible-down var(--dur-collapse) var(--ease-out);
+}
+@utility animate-collapsible-up {
+  animation: collapsible-up var(--dur-collapse) var(--ease-out);
+}
+@keyframes collapsible-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height, auto);
+  }
+}
+@keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height, auto);
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* Invalid input: a short damped shake, never the only signal (the field also turns red and
+   says what's wrong). Retriggered from JS by lib/shake.ts. */
+@utility animate-shake {
+  animation: shake var(--dur-shake) var(--ease-out);
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-10px);
+  }
+  33% {
+    transform: translateX(10px);
+  }
+  50% {
+    transform: translateX(-6px);
+  }
+  66% {
+    transform: translateX(6px);
+  }
+  83% {
+    transform: translateX(-3px);
+  }
+}
+
+/* Fitts: an invisible hit area at least 24px square (44px on touch) around small controls,
+   without changing their visible size. The element must be positioned (relative/absolute). */
+@utility hit-area {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 24px) / 2));
+  }
+  @media (pointer: coarse) {
+    &::after {
+      inset: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
+/* The starfield fades with the theme (canvas only; next-themes' transition kill doesn't stop
+   animations, and nothing else transitions). */
+@keyframes starfield-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes starfield-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Landing wordmark: letters rise into place once per session (html.wm-play, set before paint). */
+.wm-letter {
+  display: inline-block;
+}
+.wm-play .wm-letter {
+  animation: wm-rise var(--dur-letter) var(--ease-out) both;
+  animation-delay: calc(var(--i) * var(--stagger-letter));
+}
+@keyframes wm-rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+
 @keyframes rim-travel {
   to {
     --rim-angle: 360deg;
@@ -326,6 +443,19 @@
   [class*="press"]:active {
     transform: none !important;
   }
+  /* motion pass: every new effect is static */
+  .wm-play .wm-letter,
+  [class*="animate-collapsible"],
+  [class*="animate-shake"],
+  .starfield {
+    animation: none !important;
+  }
+}
+/* ?static (screenshots, demos) gets the same treatment; the boot script never adds wm-play. */
+html.static-motion [class*="animate-collapsible"],
+html.static-motion [class*="animate-shake"],
+html.static-motion .starfield {
+  animation: none !important;
 }
 
 @layer utilities {

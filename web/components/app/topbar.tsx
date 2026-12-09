@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CloudOff, Moon, Search, Sun } from "lucide-react";
+import { CalendarDays, CloudOff, Loader2, Moon, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
@@ -14,7 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useClients } from "@/hooks/use-api";
 import { PRESET_LABEL, PRESETS, useScope } from "@/hooks/use-scope";
-import { onSnapshotMode } from "@/lib/api";
+import { onApiConnecting, onSnapshotMode } from "@/lib/api";
 import { formatMoney, PLATFORM_LABEL } from "@/lib/format";
 
 export function ClientSwitcher() {
@@ -116,7 +116,15 @@ function ThemeToggle() {
 
 function SnapshotBadge() {
   const [snap, setSnap] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   useEffect(() => onSnapshotMode(setSnap), []);
+  useEffect(() => onApiConnecting(setConnecting), []);
+  if (connecting && !snap)
+    return (
+      <span role="status" className="text-muted-foreground flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs">
+        <Loader2 className="size-3 animate-spin motion-reduce:animate-none" aria-hidden /> Connecting to the API…
+      </span>
+    );
   if (!snap) return null;
   return (
     <Tooltip>

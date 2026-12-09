@@ -2,7 +2,9 @@
 
 import { useTheme } from "next-themes";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import { cn } from "@/lib/utils";
 
 /**
  * Pitch-black space behind the dark theme (DESIGN.md): two depth layers that drift slowly and
@@ -84,12 +86,27 @@ export function Starfield() {
   );
   // The print view stays plain; light mode is "paper" with no sky.
   const show = mounted && resolvedTheme === "dark" && !pathname.startsWith("/report/");
-  if (!show) return null;
-  return <Sky />;
+  // Stay mounted briefly after `show` turns off so the canvas can fade out with the theme
+  // (state derived during render, React's pattern for "remember the previous render").
+  const [rendered, setRendered] = useState(false);
+  if (show && !rendered) setRendered(true);
+  if (!rendered) return null;
+  return <Sky leaving={!show} onGone={() => setRendered(false)} />;
 }
 
-function Sky() {
+/** Matches --dur-fade in globals.css. */
+const FADE_MS = 280;
+
+function Sky({ leaving, onGone }: { leaving: boolean; onGone: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
+
+  // Unmount once the fade-out has played (at once when motion is off: the CSS skips it).
+  useEffect(() => {
+    if (!leaving) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("static-motion");
+    const t = window.setTimeout(onGone, still ? 0 : FADE_MS + 40);
+    return () => window.clearTimeout(t);
+  }, [leaving, onGone]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -305,7 +322,10 @@ function Sky() {
     <canvas
       ref={ref}
       aria-hidden
-      className="starfield pointer-events-none fixed inset-0 -z-10 h-screen w-screen"
+      className={cn(
+        "starfield pointer-events-none fixed inset-0 -z-10 h-screen w-screen",
+        leaving ? "animate-[starfield-out_var(--dur-fade)_var(--ease-out)_forwards]" : "animate-[starfield-in_var(--dur-fade)_var(--ease-out)]",
+      )}
     />
   );
 }

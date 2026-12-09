@@ -8,8 +8,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 /** "Show your working": every screen can reveal the exact SQL behind its numbers. */
-export function SqlSheet({ sql, label = "SQL" }: { sql?: string[]; label?: string }) {
-  if (!sql?.length) return null;
+/** `reserve` keeps the button's space (invisible) while the SQL is still loading, so the row doesn't shift. */
+export function SqlSheet({ sql, label = "SQL", reserve }: { sql?: string[]; label?: string; reserve?: boolean }) {
+  if (!sql?.length)
+    return reserve ? (
+      <Button variant="ghost" size="sm" className="invisible" aria-hidden tabIndex={-1}>
+        <Database />
+        {label}
+      </Button>
+    ) : null;
   return (
     <Sheet>
       <SheetTrigger asChild>

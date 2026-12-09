@@ -4,6 +4,7 @@ import { ArrowUp, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { shake } from "@/lib/shake";
 import { cn } from "@/lib/utils";
 
 export function Composer({
@@ -22,7 +23,9 @@ export function Composer({
   autoFocus?: boolean;
 }) {
   const [value, setValue] = useState("");
+  const [tooShort, setTooShort] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
+  const form = useRef<HTMLFormElement>(null);
 
   // Focus on desktop only: on phones it would pop the keyboard over the starter questions.
   useEffect(() => {
@@ -38,13 +41,20 @@ export function Composer({
 
   const submit = () => {
     const q = value.trim();
-    if (q.length < 2 || busy) return;
+    if (busy) return;
+    if (q.length < 2) {
+      // Rejected: say why in text, and (motion allowing) give the box a small shake.
+      setTooShort(true);
+      shake(form.current);
+      return;
+    }
     onSubmit(q);
     setValue("");
   };
 
   return (
     <form
+      ref={form}
       className={cn("bg-card focus-within:border-ring/70 focus-within:ring-ring/20 relative rounded-2xl border shadow-lg shadow-black/5 transition-shadow focus-within:ring-3 dark:glass-float dark:border-transparent", busy && "glass-working")}
       onSubmit={(e) => {
         e.preventDefault();
@@ -60,7 +70,12 @@ export function Composer({
         rows={1}
         value={value}
         maxLength={500}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => {
+          setValue(e.target.value);
+          if (tooShort) setTooShort(false);
+        }}
+        aria-invalid={tooShort || undefined}
+        aria-describedby={tooShort ? "copilot-input-error" : undefined}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
@@ -70,6 +85,11 @@ export function Composer({
         placeholder={placeholder}
         className="placeholder:text-muted-foreground block max-h-[200px] min-h-[52px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-relaxed outline-none"
       />
+      {tooShort && (
+        <p id="copilot-input-error" role="alert" className="px-4 pb-1 text-xs text-[var(--critical)]">
+          Type a question of at least two characters.
+        </p>
+      )}
       <div className="flex items-center justify-between gap-2 px-2.5 pb-2.5">
         <div className="text-muted-foreground flex min-w-0 items-center gap-3 text-xs">{footer}</div>
         {busy ? (

@@ -1,7 +1,7 @@
 "use client";
 
 import { BellRing, Bot, CircleCheck, Database, FileText, LayoutDashboard, Scale, ShieldCheck } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, type MotionValue } from "motion/react";
 
 import { KpiCard } from "@/components/kpi/kpi-card";
 import { useDemoOverview, useDemoReport } from "@/components/landing/data";
@@ -14,7 +14,7 @@ const NAV = [LayoutDashboard, Bot, BellRing, FileText, Scale, ShieldCheck];
  * The hero's "screenshot" is the product itself: real KPI cards and the real weekly
  * report headline for the demo client, fetched live from the API.
  */
-export function HeroMock() {
+export function HeroMock({ radius }: { radius?: MotionValue<number> }) {
   const { data: overview } = useDemoOverview();
   const { data: report } = useDemoReport();
   const kpis = ["revenue", "roas", "conversions", "cpa"]
@@ -25,10 +25,10 @@ export function HeroMock() {
   return (
     <div className="relative mx-auto w-full max-w-5xl">
       <div className="absolute -inset-x-10 -top-10 -bottom-16 rounded-[3rem] bg-[radial-gradient(50%_50%_at_50%_40%,color-mix(in_oklch,var(--brand)_30%,transparent),transparent)] blur-2xl" />
+      {/* No opacity entrance: the KPI tiles inside refract, and an ancestor at opacity < 1
+          blinds their backdrop. The landing's scroll-linked frame does the motion instead. */}
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        style={radius ? { borderRadius: radius } : undefined}
         className="bg-card relative overflow-hidden rounded-2xl border shadow-2xl ring-1 shadow-black/40 ring-white/5"
       >
         {/* window chrome */}
