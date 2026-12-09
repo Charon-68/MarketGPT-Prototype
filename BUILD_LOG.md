@@ -148,3 +148,18 @@ Format: `## YYYY-MM-DD HH:MM (local): <task id> <title>`, then **Built**, **Brok
 - `refresh=` report regeneration is exempt from the timeout.
 - Tested by stopping the API: the overview rendered from snapshots with the "Offline snapshot" badge. After the API restarted, the next navigation came back live with no badge.
 **Docker rehearsal (no local Docker):** in a scratch folder I recreated the image layout (`/srv/api` + `/srv/data`) and ran the Dockerfile's exact commands: `uv sync --frozen --no-dev --no-install-project`, the pipeline build, uvicorn. `/health`, overview, evals, advisor, report and anomalies all returned 200. What's still untested is only Render's own build environment.
+
+## 2026-12-10, session 3 (machine clock 01:30): key-free prep for the AI layer, screenshots
+Still waiting on the API key and the Render/Vercel URLs, so this session did the work that doesn't need them.
+**Built:**
+- `app/ai/record_demo.py` (`make record-demo`): one command records every suggested copilot question for all 4 clients (16), the AI weekly reports (4) and the anomaly explanations (one batched call, 28 alerts). It has `--dry-run`, `--only`, `--client` and a `--max-usd` spend stop (default $5). Replaces "ask each question in the UI with RECORD_DEMO=true".
+- `tests/test_llm_wire.py`: the copilot loop, the report and the anomaly explainer run through the **real anthropic SDK** against an httpx2 `MockTransport` playing Claude: a tool call first, then a final answer citing a returned fact. It pins what the live demo depends on: the fallback beta header, `fallbacks="default"`, strict tools with `additionalProperties: false`, adaptive thinking, effort per task, `output_config.format`, no `tool_choice`, and the thinking block echoed back unchanged. It also checks that the cited fact renders and the verifier says `verified`.
+- README screenshot gallery (`docs/screenshots/`, 9 views, 1.9 MB) and `web/scripts/screenshots.sh` (headless Chrome, no Playwright download).
+**Broke / found:**
+- `anomalies.explain_alerts()` had **no caller**. Even with a key, nothing would have produced the anomaly explanations. The recorder now calls it.
+- `make test` rewrote the committed `evals/results/*_latest.json` (a new timestamp each run), so the tree was dirty after every test run. `run(write=False)` is now used in tests.
+- The first SDK mock failed: anthropic 2.x uses `httpx2`, not `httpx`, and rejects an `httpx.Client` outright.
+- Screenshots: the first set showed the Next dev-mode badge over the footer disclaimer (fixed by shooting a `next start` build), and some cards caught mid-fade (fixed below). The 390px headless shot looked broken, but desktop Chrome clamps its minimum window width. Real 375px emulation in the browser showed one genuine flaw: the Daily trend header squeezed its title beside 5 metric tabs that ran off the card. `SectionTitle` now wraps, and the tab list scrolls.
+- Only the landing page honoured `prefers-reduced-motion`. The workspace now has `MotionConfig reducedMotion="user"` app-wide, and `?static` skips all Motion animations (set at module load, because child animations start before any parent effect runs).
+- The template report said "Tiktok" and "Google" (`str.title()`). It now uses "TikTok" and "Google Ads", matching the UI.
+**Not verified:** still everything that needs the key. The wire test proves the SDK builds the request we intend, not that the API accepts it. The first `make record-demo` is that test.

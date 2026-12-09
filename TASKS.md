@@ -1,12 +1,12 @@
 # TASKS: build board
 
 ## Status (keep this block current; it is the hand-off point)
-- **Current layer:** L2 done and merged to `main`; L3/L4 code done, waiting on the API key
-- **Last completed task:** T2.8 (all pages, snapshots, responsive check). The copilot golden set and runner (T4.2) are written; the gold queries are checked.
-- **Next task:** with the key: record the demo cache (T3.7), run `make eval` (T4.2), then prompt v2 (T4.4). Without it: deploy (T0.5) and screenshots (T5.3).
+- **Current layer:** L2 done and merged to `main`; L3/L4 code done and wire-tested against a mocked API, waiting on the key
+- **Last completed task:** session 3: `make record-demo` (records all demo AI output in one command), SDK wire-format tests, README screenshots (T5.3, part), 375px trend-header fix, reduced motion app-wide
+- **Next task:** with the key: `make record-demo` (T3.7), then `make eval` (T4.2), then prompt v2 (T4.4). Without it: deploy (T0.5), then re-run `web/scripts/screenshots.sh` against the live URL and record the demo GIF (T5.3)
 - **Branch:** `main` (next: `feat/ai-layer` for the recording)
 - **Blockers / waiting on user:** Anthropic API key in `api/.env` (live copilot + recording the demo cache); Vercel + Render connected to the private repo (T0.5 deploy)
-- **Last updated:** 2026-12-10 07:30 (session 2)
+- **Last updated:** 2026-12-10 01:30 machine clock (session 3)
 
 How to work: take the next unchecked task, mark it `[~]` while working and `[x]` when its acceptance criteria pass, append to BUILD_LOG.md, then commit. When a layer's checkpoint passes, merge its branch into `main` with `--no-ff`, deploy, and update the Status block.
 
@@ -72,7 +72,7 @@ MarketGPT/
 - [x] **T3.4** Anomaly engine + explanations + `/api/anomalies` + Alerts feed UI (severity, sparkline, "Ask copilot").
 - [x] **T3.5** Weekly report generation + `/api/report` + report page with fact chips + print route.
 - [x] **T3.6** Advisor fitting + recommendations + `/api/advisor` + Advisor page with what-if sliders (client-side curves).
-- [ ] **T3.7** Record demo cache for the scripted questions (PLAN.md §2.7). Deploy.
+- [ ] **T3.7** *(recorder ready: `make record-demo`; needs the key)* Record demo cache for the scripted questions (PLAN.md §2.7). Deploy.
 - [ ] ✅ **Checkpoint 3.** Merge → main.
 
 ## L4: Trust & evals (branch `feat/trust-evals`) · target 2 h
@@ -86,7 +86,7 @@ MarketGPT/
 ## L5: Polish & proof (branch `docs/polish`) · target 1.5 h
 - [x] **T5.1** README (pitch, live URL, GIF, screenshots, mermaid architecture, one-command setup, design-decision highlights, "AI-assisted build" note, disclaimer).
 - [x] **T5.2** ROADMAP.md, ARCHITECTURE.md; finalise BUILD_LOG.
-- [ ] **T5.3** Screenshots + demo GIF (Playwright or manual). Rehearse the demo against the live URL; tag `v1.0`.
+- [~] **T5.3** *(README screenshots done via `web/scripts/screenshots.sh`; GIF + live rehearsal + tag remain)* Screenshots + demo GIF (Playwright or manual). Rehearse the demo against the live URL; tag `v1.0`.
 - [ ] ✅ **Checkpoint 5.**
 
 ## Cut order if behind (drop from the top)

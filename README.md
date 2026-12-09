@@ -9,13 +9,24 @@ An agency running Meta, Google and TikTok for a dozen clients spends its Mondays
 - **Alerts and budget advice you can audit.** Anomaly detection and the budget advisor are deterministic statistics. The LLM only explains them. Both are scored against ground truth injected by the data generator.
 - **Agency-ready.** White-label branding, a read-only client portal, and a printable weekly report.
 
+## Screenshots
+![Performance overview](docs/screenshots/overview.png)
+
+| | |
+|---|---|
+| ![Alerts with driver decomposition](docs/screenshots/alerts.png) **Alerts:** each anomaly with its baseline, money at stake and the arithmetic behind it | ![Budget advisor](docs/screenshots/advisor.png) **Budget advisor:** pooled response curves, a win-probability gate and a what-if |
+| ![Weekly report](docs/screenshots/reports.png) **Weekly report:** every number is a chip bound to the SQL that produced it | ![Data quality](docs/screenshots/data-quality.png) **Data quality:** checks, and platform-claimed conversions vs first-party orders |
+| ![Evals](docs/screenshots/evals.png) **Evals:** scores against the generator's ground truth, misses included | ![White-label settings](docs/screenshots/settings.png) **White-label:** presets, colours, logo and font re-skin the whole app |
+
+Regenerate with `web/scripts/screenshots.sh` (headless Chrome against a running build).
+
 ## Measured, not claimed
 | What | Result | How it's measured |
 |---|---|---|
 | Anomaly detection | **recall 6/6, precision 0.76** | `api/evals/anomaly_eval.py` vs 6 injected anomalies (pixel break, budget cap removed, creative fatigue, tracking outage, auction pressure, a positive ROAS lift) |
 | Budget advisor | **elasticity MAE 0.074** (0.195 before partial pooling), 90% CI coverage 0.9, **0 harmful recommendations** (2 before) | `api/evals/advisor_eval.py`: fitted response curves vs the generator's true `a·spend^b`; proposed moves scored on the true curves |
 | Copilot | 41-case golden set (lookup, ratio, comparison, ranking, trend, dates, ambiguity, out of scope, prompt injection, fabrication traps) | `api/evals/run.py`; gold answers come from SQL, grading is deterministic. Runs once an API key is configured |
-| Tests | 145 passing | `make test` |
+| Tests | 147 passing | `make test` |
 
 The calibration story is in [ADR-022](docs/DECISIONS.md) and [ADR-023](docs/DECISIONS.md). The first anomaly engine raised 60 alerts and missed 2 of 6 anomalies. The first advisor would have lost conversions for 2 of 4 clients. The evals caught both.
 
@@ -46,7 +57,7 @@ make dev       # API on :8000, web on :3000
 Open http://localhost:3000. Everything works without an API key: reports fall back to a deterministic template, and the copilot replays recorded answers in demo mode. For live AI, put `ANTHROPIC_API_KEY=…` in `api/.env`.
 
 ```bash
-make test      # pytest (145)
+make test      # pytest (147)
 make eval      # anomaly + advisor evals (copilot eval needs the API key)
 ```
 
