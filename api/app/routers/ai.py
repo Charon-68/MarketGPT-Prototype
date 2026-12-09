@@ -106,8 +106,9 @@ def copilot_stream(body: CopilotRequest, request: Request) -> StreamingResponse:
 
 
 @router.get("/anomalies")
-def get_anomalies(client: str | None = None, since: str | None = None) -> dict[str, Any]:
-    alerts = anomalies.alerts_for(client, since)
+def get_anomalies(client: str | None = None, since: str | None = None,
+                  include_expected: bool = False) -> dict[str, Any]:
+    alerts = anomalies.alerts_for(client, since, include_expected=include_expected)
     return {"alerts": alerts, "count": len(alerts), "method": anomalies.__doc__}
 
 
