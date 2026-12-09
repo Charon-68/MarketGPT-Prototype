@@ -1,0 +1,924 @@
+{
+  "faf8f380592269b9": {
+    "question": "Why did CPA spike on Meta last week?",
+    "client_id": "lumen",
+    "answer": "Meta CPA spiked last week (Mon 30 Nov to Sun 6 Dec) primarily due to a sharp drop in **conversion rate (CVR)**, while traffic costs (CPC) remained essentially flat.\n\n### Metric Breakdown\n- **CPA** rose by +22.0% from ₹450.92 to ₹550.07.\n- **CVR** declined by −16.9% from 3.51% to 2.92%.\n- **Conversions** fell by −19.1% from 1,301 to 1,053.\n- **CPC** changed by only +1.4% (from ₹15.82 to ₹16.04).\n\nAnomaly analysis confirms a critical alert on Meta CPA between 29 Nov and 4 Dec, driven by a −27.6% drop in CVR relative to its 28-day baseline.",
+    "answer_markdown": "Meta CPA spiked last week (Mon 30 Nov to Sun 6 Dec) primarily due to a sharp drop in **conversion rate (CVR)**, while traffic costs (CPC) remained essentially flat.\n\n### Metric Breakdown\n- **CPA** rose by [+22.0%](#fact:t1.cpa.platform=meta.delta_pct) from [₹450.92](#fact:t1.cpa.platform=meta.prev) to [₹550.07](#fact:t1.cpa.platform=meta).\n- **CVR** declined by [−16.9%](#fact:t1.cvr.platform=meta.delta_pct) from [3.51%](#fact:t1.cvr.platform=meta.prev) to [2.92%](#fact:t1.cvr.platform=meta).\n- **Conversions** fell by [−19.1%](#fact:t1.conversions.platform=meta.delta_pct) from [1,301](#fact:t1.conversions.platform=meta.prev) to [1,053](#fact:t1.conversions.platform=meta).\n- **CPC** changed by only [+1.4%](#fact:t1.cpc.platform=meta.delta_pct) (from [₹15.82](#fact:t1.cpc.platform=meta.prev) to [₹16.04](#fact:t1.cpc.platform=meta)).\n\nAnomaly analysis confirms a critical alert on Meta CPA between 29 Nov and 4 Dec, driven by a [−27.6%](#fact:t2.a1.cvr.delta_pct) drop in CVR relative to its 28-day baseline.",
+    "answer_template": "Meta CPA spiked last week (Mon 30 Nov to Sun 6 Dec) primarily due to a sharp drop in **conversion rate (CVR)**, while traffic costs (CPC) remained essentially flat.\n\n### Metric Breakdown\n- **CPA** rose by {{fact:t1.cpa.platform=meta.delta_pct}} from {{fact:t1.cpa.platform=meta.prev}} to {{fact:t1.cpa.platform=meta}}.\n- **CVR** declined by {{fact:t1.cvr.platform=meta.delta_pct}} from {{fact:t1.cvr.platform=meta.prev}} to {{fact:t1.cvr.platform=meta}}.\n- **Conversions** fell by {{fact:t1.conversions.platform=meta.delta_pct}} from {{fact:t1.conversions.platform=meta.prev}} to {{fact:t1.conversions.platform=meta}}.\n- **CPC** changed by only {{fact:t1.cpc.platform=meta.delta_pct}} (from {{fact:t1.cpc.platform=meta.prev}} to {{fact:t1.cpc.platform=meta}}).\n\nAnomaly analysis confirms a critical alert on Meta CPA between 29 Nov and 4 Dec, driven by a {{fact:t2.a1.cvr.delta_pct}} drop in CVR relative to its 28-day baseline.",
+    "facts": {
+      "t1.cpa.platform=meta.delta_pct": {
+        "id": "t1.cpa.platform=meta.delta_pct",
+        "label": "CPA (platform: meta) change vs previous period",
+        "value": 0.2199008887236299,
+        "format": "pct_delta",
+        "metric": "cpa",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cpa.platform=meta.prev": {
+        "id": "t1.cpa.platform=meta.prev",
+        "label": "CPA (platform: meta), previous period 2026-11-23..2026-11-29",
+        "value": 450.91618754803983,
+        "format": "currency2",
+        "metric": "cpa",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cpa.platform=meta": {
+        "id": "t1.cpa.platform=meta",
+        "label": "CPA (platform: meta), 2026-11-30..2026-12-06",
+        "value": 550.0730579297248,
+        "format": "currency2",
+        "metric": "cpa",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cvr.platform=meta.delta_pct": {
+        "id": "t1.cvr.platform=meta.delta_pct",
+        "label": "CVR (platform: meta) change vs previous period",
+        "value": -0.168540312846052,
+        "format": "pct_delta",
+        "metric": "cvr",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cvr.platform=meta.prev": {
+        "id": "t1.cvr.platform=meta.prev",
+        "label": "CVR (platform: meta), previous period 2026-11-23..2026-11-29",
+        "value": 0.035078731665228645,
+        "format": "pct",
+        "metric": "cvr",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cvr.platform=meta": {
+        "id": "t1.cvr.platform=meta",
+        "label": "CVR (platform: meta), 2026-11-30..2026-12-06",
+        "value": 0.029166551256128298,
+        "format": "pct",
+        "metric": "cvr",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.conversions.platform=meta.delta_pct": {
+        "id": "t1.conversions.platform=meta.delta_pct",
+        "label": "Conversions (platform: meta) change vs previous period",
+        "value": -0.19062259800153727,
+        "format": "pct_delta",
+        "metric": "conversions",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.conversions.platform=meta.prev": {
+        "id": "t1.conversions.platform=meta.prev",
+        "label": "Conversions (platform: meta), previous period 2026-11-23..2026-11-29",
+        "value": 1301.0,
+        "format": "number",
+        "metric": "conversions",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.conversions.platform=meta": {
+        "id": "t1.conversions.platform=meta",
+        "label": "Conversions (platform: meta), 2026-11-30..2026-12-06",
+        "value": 1053.0,
+        "format": "number",
+        "metric": "conversions",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cpc.platform=meta.delta_pct": {
+        "id": "t1.cpc.platform=meta.delta_pct",
+        "label": "CPC (platform: meta) change vs previous period",
+        "value": 0.014298411296972296,
+        "format": "pct_delta",
+        "metric": "cpc",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cpc.platform=meta.prev": {
+        "id": "t1.cpc.platform=meta.prev",
+        "label": "CPC (platform: meta), previous period 2026-11-23..2026-11-29",
+        "value": 15.817567946505605,
+        "format": "currency2",
+        "metric": "cpc",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.cpc.platform=meta": {
+        "id": "t1.cpc.platform=meta",
+        "label": "CPC (platform: meta), 2026-11-30..2026-12-06",
+        "value": 16.043734038722548,
+        "format": "currency2",
+        "metric": "cpc",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10"
+      },
+      "t2.a1.cvr.delta_pct": {
+        "id": "t2.a1.cvr.delta_pct",
+        "label": "cvr change",
+        "value": -0.2758748215866183,
+        "format": "pct_delta",
+        "sql": null
+      }
+    },
+    "calls": [
+      {
+        "id": "t1",
+        "name": "query_metrics",
+        "input": {
+          "campaign_ids": [],
+          "compare_to": "previous_period",
+          "order_by": null,
+          "metrics": [
+            "spend",
+            "impressions",
+            "clicks",
+            "conversions",
+            "cpc",
+            "cpm",
+            "ctr",
+            "cvr",
+            "cpa"
+          ],
+          "platforms": [
+            "meta"
+          ],
+          "dimensions": [
+            "platform"
+          ],
+          "end_date": null,
+          "date_preset": "last_week",
+          "limit": 10,
+          "start_date": null,
+          "order_dir": "desc"
+        },
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS clicks,\n    SUM(clicks) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS clicks__prev,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS conversions,\n    SUM(conversions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS conversions__prev,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS impressions,\n    SUM(impressions) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS impressions__prev,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-30' AND DATE '2026-12-06') AS spend,\n    SUM(spend) FILTER (WHERE date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29') AS spend__prev\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-12-06'\n    AND platform IN ('meta')\n  GROUP BY 1\n)\nSELECT\n  platform,\n  spend AS spend,\n  spend__prev AS spend__prev,\n  impressions AS impressions,\n  impressions__prev AS impressions__prev,\n  clicks AS clicks,\n  clicks__prev AS clicks__prev,\n  conversions AS conversions,\n  conversions__prev AS conversions__prev,\n  spend / NULLIF(clicks, 0) AS cpc,\n  spend__prev / NULLIF(clicks__prev, 0) AS cpc__prev,\n  1000 * spend / NULLIF(impressions, 0) AS cpm,\n  1000 * spend__prev / NULLIF(impressions__prev, 0) AS cpm__prev,\n  clicks / NULLIF(impressions, 0) AS ctr,\n  clicks__prev / NULLIF(impressions__prev, 0) AS ctr__prev,\n  conversions / NULLIF(clicks, 0) AS cvr,\n  conversions__prev / NULLIF(clicks__prev, 0) AS cvr__prev,\n  spend / NULLIF(conversions, 0) AS cpa,\n  spend__prev / NULLIF(conversions__prev, 0) AS cpa__prev\nFROM base\nORDER BY spend DESC NULLS LAST\nLIMIT 10",
+        "columns": [
+          "platform",
+          "spend",
+          "spend__prev",
+          "impressions",
+          "impressions__prev",
+          "clicks",
+          "clicks__prev",
+          "conversions",
+          "conversions__prev",
+          "cpc",
+          "cpc__prev",
+          "cpm",
+          "cpm__prev",
+          "ctr",
+          "ctr__prev",
+          "cvr",
+          "cvr__prev",
+          "cpa",
+          "cpa__prev"
+        ],
+        "rows": [
+          [
+            "meta",
+            579226.9300000002,
+            586641.9599999998,
+            3065717,
+            3087675,
+            36103,
+            37088,
+            1053.0,
+            1301.0,
+            16.043734038722548,
+            15.817567946505605,
+            188.93685555450816,
+            189.99472418567365,
+            0.011776364224095049,
+            0.01201162687135142,
+            0.029166551256128298,
+            0.035078731665228645,
+            550.0730579297248,
+            450.91618754803983
+          ]
+        ],
+        "resolved_date_range": {
+          "start": "2026-11-30",
+          "end": "2026-12-06"
+        },
+        "compare_range": {
+          "start": "2026-11-23",
+          "end": "2026-11-29"
+        }
+      },
+      {
+        "id": "t2",
+        "name": "get_anomalies",
+        "input": {
+          "since": "2026-11-01"
+        },
+        "sql": null,
+        "columns": [
+          "alert",
+          "platform",
+          "metric",
+          "start",
+          "end",
+          "direction",
+          "severity",
+          "z",
+          "main_driver"
+        ],
+        "rows": [
+          [
+            "a1",
+            "meta",
+            "cpa",
+            "2026-11-29",
+            "2026-12-04",
+            "up",
+            "critical",
+            9.2,
+            "cvr"
+          ],
+          [
+            "a2",
+            "meta",
+            "conversions",
+            "2026-11-29",
+            "2026-12-04",
+            "down",
+            "critical",
+            -3.72,
+            "cvr"
+          ],
+          [
+            "a3",
+            "meta",
+            "roas",
+            "2026-11-29",
+            "2026-12-03",
+            "down",
+            "critical",
+            -4.64,
+            "cvr"
+          ],
+          [
+            "a4",
+            "google",
+            "roas",
+            "2026-11-18",
+            "2026-11-26",
+            "up",
+            "medium",
+            4.16,
+            "cvr"
+          ],
+          [
+            "a5",
+            "google",
+            "cpa",
+            "2026-11-20",
+            "2026-11-26",
+            "down",
+            "medium",
+            -3.38,
+            "cvr"
+          ]
+        ],
+        "resolved_date_range": {
+          "start": "2026-11-01",
+          "end": "2026-12-06"
+        },
+        "compare_range": null
+      }
+    ],
+    "chart": {
+      "type": "none",
+      "source_call": null,
+      "x": null,
+      "y": [],
+      "series": null
+    },
+    "followups": [
+      "Which Meta campaigns experienced the biggest drop in conversion rate?",
+      "Did overall website orders or conversion value drop during the same period?",
+      "How is Meta budget pacing relative to the monthly plan?"
+    ],
+    "verification": {
+      "status": "verified",
+      "checked": 13,
+      "matched": 13,
+      "unmatched": [],
+      "unknown_fact_ids": [],
+      "exempt_rules": [
+        "ISO dates, '30 Nov', 'Nov 30', weekday + day",
+        "years 1990-2099",
+        "window lengths: 7-day, 14 days, 30d, 90 days, 28-day",
+        "bare integers <= 12 with no unit (counts, list numbers)",
+        "text inside backticks or double quotes, and known dimension values (campaign names)"
+      ]
+    },
+    "currency": "INR",
+    "prompt_version": "v1",
+    "model": "gemini-3.6-flash",
+    "replayed": false,
+    "usage": {
+      "input_tokens": 9272,
+      "output_tokens": 1485,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.01252,
+      "latency_ms": 8079
+    }
+  },
+  "7e258bb42caabe9f": {
+    "question": "Compare ROAS by platform for the last 30 days",
+    "client_id": "lumen",
+    "answer": "Over the last 30 days (7 Nov to 6 Dec 2026), **Google** achieved the highest return on ad spend (ROAS), followed by **Meta** and **TikTok**.\n\n- **Google**: ROAS of 4.41x (spend: ₹12,54,589, revenue: ₹55,30,206)\n- **Meta**: ROAS of 3.02x (spend: ₹25,50,175, revenue: ₹76,98,739)\n- **TikTok**: ROAS of 2.10x (spend: ₹4,14,935, revenue: ₹8,70,315)",
+    "answer_markdown": "Over the last 30 days (7 Nov to 6 Dec 2026), **Google** achieved the highest return on ad spend (ROAS), followed by **Meta** and **TikTok**.\n\n- **Google**: ROAS of [4.41x](#fact:t1.roas.platform=google) (spend: [₹12,54,589](#fact:t1.spend.platform=google), revenue: [₹55,30,206](#fact:t1.revenue.platform=google))\n- **Meta**: ROAS of [3.02x](#fact:t1.roas.platform=meta) (spend: [₹25,50,175](#fact:t1.spend.platform=meta), revenue: [₹76,98,739](#fact:t1.revenue.platform=meta))\n- **TikTok**: ROAS of [2.10x](#fact:t1.roas.platform=tiktok) (spend: [₹4,14,935](#fact:t1.spend.platform=tiktok), revenue: [₹8,70,315](#fact:t1.revenue.platform=tiktok))",
+    "answer_template": "Over the last 30 days (7 Nov to 6 Dec 2026), **Google** achieved the highest return on ad spend (ROAS), followed by **Meta** and **TikTok**.\n\n- **Google**: ROAS of {{fact:t1.roas.platform=google}} (spend: {{fact:t1.spend.platform=google}}, revenue: {{fact:t1.revenue.platform=google}})\n- **Meta**: ROAS of {{fact:t1.roas.platform=meta}} (spend: {{fact:t1.spend.platform=meta}}, revenue: {{fact:t1.revenue.platform=meta}})\n- **TikTok**: ROAS of {{fact:t1.roas.platform=tiktok}} (spend: {{fact:t1.spend.platform=tiktok}}, revenue: {{fact:t1.revenue.platform=tiktok}})",
+    "facts": {
+      "t1.roas.platform=google": {
+        "id": "t1.roas.platform=google",
+        "label": "ROAS (platform: google), 2026-11-07..2026-12-06",
+        "value": 4.407980747678363,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.spend.platform=google": {
+        "id": "t1.spend.platform=google",
+        "label": "Spend (platform: google), 2026-11-07..2026-12-06",
+        "value": 1254589.4700000002,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.revenue.platform=google": {
+        "id": "t1.revenue.platform=google",
+        "label": "Revenue (platform: google), 2026-11-07..2026-12-06",
+        "value": 5530206.230000002,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.roas.platform=meta": {
+        "id": "t1.roas.platform=meta",
+        "label": "ROAS (platform: meta), 2026-11-07..2026-12-06",
+        "value": 3.0189064603244256,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.spend.platform=meta": {
+        "id": "t1.spend.platform=meta",
+        "label": "Spend (platform: meta), 2026-11-07..2026-12-06",
+        "value": 2550174.8699999996,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.revenue.platform=meta": {
+        "id": "t1.revenue.platform=meta",
+        "label": "Revenue (platform: meta), 2026-11-07..2026-12-06",
+        "value": 7698739.390000001,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.roas.platform=tiktok": {
+        "id": "t1.roas.platform=tiktok",
+        "label": "ROAS (platform: tiktok), 2026-11-07..2026-12-06",
+        "value": 2.0974747758414805,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.spend.platform=tiktok": {
+        "id": "t1.spend.platform=tiktok",
+        "label": "Spend (platform: tiktok), 2026-11-07..2026-12-06",
+        "value": 414934.78620340995,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      },
+      "t1.revenue.platform=tiktok": {
+        "id": "t1.revenue.platform=tiktok",
+        "label": "Revenue (platform: tiktok), 2026-11-07..2026-12-06",
+        "value": 870315.2476808298,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100"
+      }
+    },
+    "calls": [
+      {
+        "id": "t1",
+        "name": "query_metrics",
+        "input": {
+          "start_date": null,
+          "date_preset": "last_30d",
+          "order_by": "roas",
+          "platforms": [],
+          "metrics": [
+            "roas",
+            "spend",
+            "revenue"
+          ],
+          "dimensions": [
+            "platform"
+          ],
+          "compare_to": "none",
+          "campaign_ids": [],
+          "limit": 100,
+          "order_dir": "desc",
+          "end_date": null
+        },
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'lumen'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  spend AS spend,\n  revenue AS revenue\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 100",
+        "columns": [
+          "platform",
+          "roas",
+          "spend",
+          "revenue"
+        ],
+        "rows": [
+          [
+            "google",
+            4.407980747678363,
+            1254589.4700000002,
+            5530206.230000002
+          ],
+          [
+            "meta",
+            3.0189064603244256,
+            2550174.8699999996,
+            7698739.390000001
+          ],
+          [
+            "tiktok",
+            2.0974747758414805,
+            414934.78620340995,
+            870315.2476808298
+          ]
+        ],
+        "resolved_date_range": {
+          "start": "2026-11-07",
+          "end": "2026-12-06"
+        },
+        "compare_range": null
+      }
+    ],
+    "chart": {
+      "type": "bar",
+      "source_call": "t1",
+      "x": "platform",
+      "y": [
+        "roas"
+      ],
+      "series": null
+    },
+    "followups": [
+      "Which Google campaigns are driving the highest ROAS?",
+      "How does ROAS compare across platforms over the previous 30 days?",
+      "What are the budget advice recommendations for reallocating spend across platforms?"
+    ],
+    "verification": {
+      "status": "verified",
+      "checked": 9,
+      "matched": 9,
+      "unmatched": [],
+      "unknown_fact_ids": [],
+      "exempt_rules": [
+        "ISO dates, '30 Nov', 'Nov 30', weekday + day",
+        "years 1990-2099",
+        "window lengths: 7-day, 14 days, 30d, 90 days, 28-day",
+        "bare integers <= 12 with no unit (counts, list numbers)",
+        "text inside backticks or double quotes, and known dimension values (campaign names)"
+      ]
+    },
+    "currency": "INR",
+    "prompt_version": "v1",
+    "model": "gemini-3.6-flash",
+    "replayed": false,
+    "usage": {
+      "input_tokens": 5725,
+      "output_tokens": 1038,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.00819,
+      "latency_ms": 5754
+    }
+  },
+  "37c2fef759acbde9": {
+    "question": "Compare ROAS by platform for the last 30 days",
+    "client_id": "kora",
+    "answer": "Over the last 30 days (7 Nov to 6 Dec 2026), **Google** achieved the highest ROAS, followed by **Meta** and **TikTok**.\n\n### Platform Breakdown\n- **Google**: 4.11x ROAS ($39,195 revenue on $9,544 spend)\n- **Meta**: 2.95x ROAS ($99,025 revenue on $33,537 spend)\n- **TikTok**: 2.35x ROAS ($123,500 revenue on $52,598 spend)",
+    "answer_markdown": "Over the last 30 days (7 Nov to 6 Dec 2026), **Google** achieved the highest ROAS, followed by **Meta** and **TikTok**.\n\n### Platform Breakdown\n- **Google**: [4.11x](#fact:t1.roas.platform=google) ROAS ([$39,195](#fact:t1.revenue.platform=google) revenue on [$9,544](#fact:t1.spend.platform=google) spend)\n- **Meta**: [2.95x](#fact:t1.roas.platform=meta) ROAS ([$99,025](#fact:t1.revenue.platform=meta) revenue on [$33,537](#fact:t1.spend.platform=meta) spend)\n- **TikTok**: [2.35x](#fact:t1.roas.platform=tiktok) ROAS ([$123,500](#fact:t1.revenue.platform=tiktok) revenue on [$52,598](#fact:t1.spend.platform=tiktok) spend)",
+    "answer_template": "Over the last 30 days (7 Nov to 6 Dec 2026), **Google** achieved the highest ROAS, followed by **Meta** and **TikTok**.\n\n### Platform Breakdown\n- **Google**: {{fact:t1.roas.platform=google}} ROAS ({{fact:t1.revenue.platform=google}} revenue on {{fact:t1.spend.platform=google}} spend)\n- **Meta**: {{fact:t1.roas.platform=meta}} ROAS ({{fact:t1.revenue.platform=meta}} revenue on {{fact:t1.spend.platform=meta}} spend)\n- **TikTok**: {{fact:t1.roas.platform=tiktok}} ROAS ({{fact:t1.revenue.platform=tiktok}} revenue on {{fact:t1.spend.platform=tiktok}} spend)",
+    "facts": {
+      "t1.roas.platform=google": {
+        "id": "t1.roas.platform=google",
+        "label": "ROAS (platform: google), 2026-11-07..2026-12-06",
+        "value": 4.106934081328789,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.revenue.platform=google": {
+        "id": "t1.revenue.platform=google",
+        "label": "Revenue (platform: google), 2026-11-07..2026-12-06",
+        "value": 39195.47000000001,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.spend.platform=google": {
+        "id": "t1.spend.platform=google",
+        "label": "Spend (platform: google), 2026-11-07..2026-12-06",
+        "value": 9543.730000000001,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.roas.platform=meta": {
+        "id": "t1.roas.platform=meta",
+        "label": "ROAS (platform: meta), 2026-11-07..2026-12-06",
+        "value": 2.9526802771473846,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.revenue.platform=meta": {
+        "id": "t1.revenue.platform=meta",
+        "label": "Revenue (platform: meta), 2026-11-07..2026-12-06",
+        "value": 99025.19,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.spend.platform=meta": {
+        "id": "t1.spend.platform=meta",
+        "label": "Spend (platform: meta), 2026-11-07..2026-12-06",
+        "value": 33537.39000000003,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.roas.platform=tiktok": {
+        "id": "t1.roas.platform=tiktok",
+        "label": "ROAS (platform: tiktok), 2026-11-07..2026-12-06",
+        "value": 2.347996848556566,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.revenue.platform=tiktok": {
+        "id": "t1.revenue.platform=tiktok",
+        "label": "Revenue (platform: tiktok), 2026-11-07..2026-12-06",
+        "value": 123500.22000000004,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      },
+      "t1.spend.platform=tiktok": {
+        "id": "t1.spend.platform=tiktok",
+        "label": "Spend (platform: tiktok), 2026-11-07..2026-12-06",
+        "value": 52598.11999999998,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10"
+      }
+    },
+    "calls": [
+      {
+        "id": "t1",
+        "name": "query_metrics",
+        "input": {
+          "order_by": "roas",
+          "campaign_ids": [],
+          "metrics": [
+            "roas",
+            "revenue",
+            "spend"
+          ],
+          "order_dir": "desc",
+          "platforms": [],
+          "dimensions": [
+            "platform"
+          ],
+          "end_date": null,
+          "date_preset": "last_30d",
+          "start_date": null,
+          "limit": 10,
+          "compare_to": "none"
+        },
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-07' AND DATE '2026-12-06'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue / NULLIF(spend, 0) AS roas,\n  revenue AS revenue,\n  spend AS spend\nFROM base\nORDER BY roas DESC NULLS LAST\nLIMIT 10",
+        "columns": [
+          "platform",
+          "roas",
+          "revenue",
+          "spend"
+        ],
+        "rows": [
+          [
+            "google",
+            4.106934081328789,
+            39195.47000000001,
+            9543.730000000001
+          ],
+          [
+            "meta",
+            2.9526802771473846,
+            99025.19,
+            33537.39000000003
+          ],
+          [
+            "tiktok",
+            2.347996848556566,
+            123500.22000000004,
+            52598.11999999998
+          ]
+        ],
+        "resolved_date_range": {
+          "start": "2026-11-07",
+          "end": "2026-12-06"
+        },
+        "compare_range": null
+      }
+    ],
+    "chart": {
+      "type": "bar",
+      "source_call": "t1",
+      "x": "platform",
+      "y": [
+        "roas"
+      ],
+      "series": null
+    },
+    "followups": [
+      "How does ROAS compare to the previous 30-day period?",
+      "Which campaigns drove the highest ROAS on Google?",
+      "What is the budget advice for reallocating spend across platforms?"
+    ],
+    "verification": {
+      "status": "verified",
+      "checked": 9,
+      "matched": 9,
+      "unmatched": [],
+      "unknown_fact_ids": [],
+      "exempt_rules": [
+        "ISO dates, '30 Nov', 'Nov 30', weekday + day",
+        "years 1990-2099",
+        "window lengths: 7-day, 14 days, 30d, 90 days, 28-day",
+        "bare integers <= 12 with no unit (counts, list numbers)",
+        "text inside backticks or double quotes, and known dimension values (campaign names)"
+      ]
+    },
+    "currency": "USD",
+    "prompt_version": "v1",
+    "model": "gemini-3.6-flash",
+    "replayed": false,
+    "usage": {
+      "input_tokens": 5472,
+      "output_tokens": 410,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.00564,
+      "latency_ms": 8821
+    }
+  },
+  "e8bd1ce461323ffc": {
+    "question": "How much revenue did Black Friday week drive?",
+    "client_id": "kora",
+    "answer": "During Black Friday week (Mon 23 Nov to Sun 29 Nov 2026), paid media drove **$71,194** in platform-attributed revenue on **$27,336** spend, achieving a **2.60x** ROAS across **854** total conversions.\n\n**Platform Breakdown:**\n- **TikTok**: $34,455 revenue on $15,079 spend (2.29x ROAS)\n- **Meta**: $26,565 revenue on $9,570 spend (2.78x ROAS)\n- **Google**: $10,174 revenue on $2,687 spend (3.79x ROAS)",
+    "answer_markdown": "During Black Friday week (Mon 23 Nov to Sun 29 Nov 2026), paid media drove **[$71,194](#fact:t1.revenue)** in platform-attributed revenue on **[$27,336](#fact:t1.spend)** spend, achieving a **[2.60x](#fact:t1.roas)** ROAS across **[854](#fact:t1.conversions)** total conversions.\n\n**Platform Breakdown:**\n- **TikTok**: [$34,455](#fact:t2.revenue.platform=tiktok) revenue on [$15,079](#fact:t2.spend.platform=tiktok) spend ([2.29x](#fact:t2.roas.platform=tiktok) ROAS)\n- **Meta**: [$26,565](#fact:t2.revenue.platform=meta) revenue on [$9,570](#fact:t2.spend.platform=meta) spend ([2.78x](#fact:t2.roas.platform=meta) ROAS)\n- **Google**: [$10,174](#fact:t2.revenue.platform=google) revenue on [$2,687](#fact:t2.spend.platform=google) spend ([3.79x](#fact:t2.roas.platform=google) ROAS)",
+    "answer_template": "During Black Friday week (Mon 23 Nov to Sun 29 Nov 2026), paid media drove **{{fact:t1.revenue}}** in platform-attributed revenue on **{{fact:t1.spend}}** spend, achieving a **{{fact:t1.roas}}** ROAS across **{{fact:t1.conversions}}** total conversions.\n\n**Platform Breakdown:**\n- **TikTok**: {{fact:t2.revenue.platform=tiktok}} revenue on {{fact:t2.spend.platform=tiktok}} spend ({{fact:t2.roas.platform=tiktok}} ROAS)\n- **Meta**: {{fact:t2.revenue.platform=meta}} revenue on {{fact:t2.spend.platform=meta}} spend ({{fact:t2.roas.platform=meta}} ROAS)\n- **Google**: {{fact:t2.revenue.platform=google}} revenue on {{fact:t2.spend.platform=google}} spend ({{fact:t2.roas.platform=google}} ROAS)",
+    "facts": {
+      "t1.revenue": {
+        "id": "t1.revenue",
+        "label": "Revenue, 2026-11-23..2026-11-29",
+        "value": 71194.23,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    SUM(conversions) AS conversions,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n)\nSELECT\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas,\n  conversions AS conversions\nFROM base\nLIMIT 100"
+      },
+      "t1.spend": {
+        "id": "t1.spend",
+        "label": "Spend, 2026-11-23..2026-11-29",
+        "value": 27335.739999999998,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    SUM(conversions) AS conversions,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n)\nSELECT\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas,\n  conversions AS conversions\nFROM base\nLIMIT 100"
+      },
+      "t1.roas": {
+        "id": "t1.roas",
+        "label": "ROAS, 2026-11-23..2026-11-29",
+        "value": 2.6044376336620116,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    SUM(conversions) AS conversions,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n)\nSELECT\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas,\n  conversions AS conversions\nFROM base\nLIMIT 100"
+      },
+      "t1.conversions": {
+        "id": "t1.conversions",
+        "label": "Conversions, 2026-11-23..2026-11-29",
+        "value": 854.29,
+        "format": "number",
+        "metric": "conversions",
+        "sql": "WITH base AS (\n  SELECT\n    SUM(conversions) AS conversions,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n)\nSELECT\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas,\n  conversions AS conversions\nFROM base\nLIMIT 100"
+      },
+      "t2.revenue.platform=tiktok": {
+        "id": "t2.revenue.platform=tiktok",
+        "label": "Revenue (platform: tiktok), 2026-11-23..2026-11-29",
+        "value": 34455.2,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.spend.platform=tiktok": {
+        "id": "t2.spend.platform=tiktok",
+        "label": "Spend (platform: tiktok), 2026-11-23..2026-11-29",
+        "value": 15078.830000000002,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.roas.platform=tiktok": {
+        "id": "t2.roas.platform=tiktok",
+        "label": "ROAS (platform: tiktok), 2026-11-23..2026-11-29",
+        "value": 2.2850048710675823,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.revenue.platform=meta": {
+        "id": "t2.revenue.platform=meta",
+        "label": "Revenue (platform: meta), 2026-11-23..2026-11-29",
+        "value": 26564.6,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.spend.platform=meta": {
+        "id": "t2.spend.platform=meta",
+        "label": "Spend (platform: meta), 2026-11-23..2026-11-29",
+        "value": 9570.35,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.roas.platform=meta": {
+        "id": "t2.roas.platform=meta",
+        "label": "ROAS (platform: meta), 2026-11-23..2026-11-29",
+        "value": 2.7757187563673216,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.revenue.platform=google": {
+        "id": "t2.revenue.platform=google",
+        "label": "Revenue (platform: google), 2026-11-23..2026-11-29",
+        "value": 10174.429999999998,
+        "format": "currency",
+        "metric": "revenue",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.spend.platform=google": {
+        "id": "t2.spend.platform=google",
+        "label": "Spend (platform: google), 2026-11-23..2026-11-29",
+        "value": 2686.56,
+        "format": "currency",
+        "metric": "spend",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      },
+      "t2.roas.platform=google": {
+        "id": "t2.roas.platform=google",
+        "label": "ROAS (platform: google), 2026-11-23..2026-11-29",
+        "value": 3.787159043535227,
+        "format": "ratio",
+        "metric": "roas",
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100"
+      }
+    },
+    "calls": [
+      {
+        "id": "t1",
+        "name": "query_metrics",
+        "input": {
+          "compare_to": "none",
+          "order_dir": "desc",
+          "date_preset": "custom",
+          "metrics": [
+            "revenue",
+            "spend",
+            "roas",
+            "conversions"
+          ],
+          "limit": 100,
+          "platforms": [],
+          "start_date": "2026-11-23",
+          "order_by": null,
+          "end_date": "2026-11-29",
+          "dimensions": [],
+          "campaign_ids": []
+        },
+        "sql": "WITH base AS (\n  SELECT\n    SUM(conversions) AS conversions,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n)\nSELECT\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas,\n  conversions AS conversions\nFROM base\nLIMIT 100",
+        "columns": [
+          "revenue",
+          "spend",
+          "roas",
+          "conversions"
+        ],
+        "rows": [
+          [
+            71194.23,
+            27335.739999999998,
+            2.6044376336620116,
+            854.29
+          ]
+        ],
+        "resolved_date_range": {
+          "start": "2026-11-23",
+          "end": "2026-11-29"
+        },
+        "compare_range": null
+      },
+      {
+        "id": "t2",
+        "name": "query_metrics",
+        "input": {
+          "end_date": "2026-11-29",
+          "order_by": "revenue",
+          "metrics": [
+            "revenue",
+            "spend",
+            "roas"
+          ],
+          "order_dir": "desc",
+          "platforms": [],
+          "campaign_ids": [],
+          "compare_to": "none",
+          "limit": 100,
+          "date_preset": "custom",
+          "dimensions": [
+            "platform"
+          ],
+          "start_date": "2026-11-23"
+        },
+        "sql": "WITH base AS (\n  SELECT\n    platform AS platform,\n    SUM(conversion_value) AS revenue,\n    SUM(spend) AS spend\n  FROM fct_ad_daily\n  WHERE client_id = 'kora'\n    AND date BETWEEN DATE '2026-11-23' AND DATE '2026-11-29'\n  GROUP BY 1\n)\nSELECT\n  platform,\n  revenue AS revenue,\n  spend AS spend,\n  revenue / NULLIF(spend, 0) AS roas\nFROM base\nORDER BY revenue DESC NULLS LAST\nLIMIT 100",
+        "columns": [
+          "platform",
+          "revenue",
+          "spend",
+          "roas"
+        ],
+        "rows": [
+          [
+            "tiktok",
+            34455.2,
+            15078.830000000002,
+            2.2850048710675823
+          ],
+          [
+            "meta",
+            26564.6,
+            9570.35,
+            2.7757187563673216
+          ],
+          [
+            "google",
+            10174.429999999998,
+            2686.56,
+            3.787159043535227
+          ]
+        ],
+        "resolved_date_range": {
+          "start": "2026-11-23",
+          "end": "2026-11-29"
+        },
+        "compare_range": null
+      }
+    ],
+    "chart": {
+      "type": "bar",
+      "source_call": "t2",
+      "x": "platform",
+      "y": [
+        "revenue",
+        "spend"
+      ],
+      "series": null
+    },
+    "followups": [
+      "How did Black Friday week performance compare to the previous week?",
+      "Which specific campaigns generated the highest revenue during Black Friday week?",
+      "How did 1st-party store orders and revenue compare to platform-attributed revenue during Black Friday week?"
+    ],
+    "verification": {
+      "status": "verified",
+      "checked": 13,
+      "matched": 13,
+      "unmatched": [],
+      "unknown_fact_ids": [],
+      "exempt_rules": [
+        "ISO dates, '30 Nov', 'Nov 30', weekday + day",
+        "years 1990-2099",
+        "window lengths: 7-day, 14 days, 30d, 90 days, 28-day",
+        "bare integers <= 12 with no unit (counts, list numbers)",
+        "text inside backticks or double quotes, and known dimension values (campaign names)"
+      ]
+    },
+    "currency": "USD",
+    "prompt_version": "v1",
+    "model": "gemini-3.6-flash",
+    "replayed": false,
+    "usage": {
+      "input_tokens": 9414,
+      "output_tokens": 1014,
+      "cache_read_tokens": 0,
+      "cost_usd": 0.01086,
+      "latency_ms": 6644
+    }
+  }
+}

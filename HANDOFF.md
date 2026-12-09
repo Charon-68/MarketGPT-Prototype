@@ -5,9 +5,9 @@ Paste this to the new Claude session:
 > Continue the MarketGPT concept build in `/Users/shouryasaxena/Desktop/MarketGPT` (repo github.com/Charon-68/MarketGPT-Prototype, **private: never change visibility**). Read `HANDOFF.md`, then `CLAUDE.md`, the Status block in `TASKS.md`, and the last entries of `BUILD_LOG.md`. Continue from "Next steps" below. Ask me only when truly blocked.
 
 ## Where things stand (2026-12-10, session 3)
-- **`main` is pushed and demo-ready.** Session 3 merged `feat/ai-layer` (recorder, SDK wire tests, screenshots, 375px fix). The working tree is clean.
+- **`main` is pushed and demo-ready.** Session 3 merged `feat/ai-layer` (recorder, SDK wire tests, screenshots, 375px fix) and then `feat/gemini-provider`: the LLM is now Gemini (ADR-024), working live, with 4 copilot answers and 2 reports recorded. See the last BUILD_LOG entry.
 - **L0, L1 and L2 are done; L3/L4 code is done.** All pages are built and checked in the browser: landing, overview, copilot, alerts, reports + print view, advisor + what-if, data quality, upload, evals, settings/white-label, client portal.
-- **Tests:** `cd api && uv run pytest -q` gives 147 passing, including `tests/test_llm_wire.py`, which runs the copilot/report/explainer through the real SDK against a mocked API. `ruff check app evals tests` is clean. `cd web && pnpm exec tsc --noEmit && pnpm lint && pnpm build` passes (lint: 0 errors, 2 old warnings).
+- **Tests:** `cd api && uv run pytest -q` gives 158 passing (including `tests/test_gemini.py`, the Gemini adapter against a fake client), plus `tests/test_llm_wire.py`, which runs the copilot/report/explainer through the real SDK against a mocked API. `ruff check app evals tests` is clean. `cd web && pnpm exec tsc --noEmit && pnpm lint && pnpm build` passes (lint: 0 errors, 2 old warnings).
 - **Measured results** (`api/evals/results/*_latest.json`):
   - anomalies: recall 6/6, precision 0.76, F1 0.867;
   - advisor: elasticity MAE 0.074 (0.195 unpooled), CI coverage 0.9, 0 harmful recommendations.
@@ -25,12 +25,11 @@ Paste this to the new Claude session:
    - optionally set Render's `ALLOWED_ORIGINS` to the Vercel URL (`*.vercel.app` is already allowed by regex in `api/app/main.py`);
    - put the live URL in the README;
    - mark T0.5 done in TASKS.md.
-2. **When the key arrives** (on branch `feat/ai-layer`):
-   - restart the API so it reads `api/.env`, then try one live copilot question in the UI;
-   - `make record-demo` (try `cd api && uv run python -m app.ai.record_demo --dry-run` first). It records the 16 suggested questions, 4 AI reports and the anomaly explanations into `api/app/ai/demo_cache/`, with a $5 spend stop. Check the summary (verification status per answer), then commit `api/app/ai/demo_cache/`;
-   - run `make eval` and commit `api/evals/results/latest.json`;
-   - fix the top failures with a prompt v2 (`api/app/prompts/copilot/v2.md`, `active.yml`, `CHANGELOG.md`). Bumping the copilot prompt version invalidates recorded answers (the key includes the version), so re-run `cd api && uv run python -m app.ai.record_demo --only copilot` after v2. Log the score change and the cost in BUILD_LOG;
-   - regenerate the snapshots (`make snapshots` with the API running) so they carry the AI report and explanations.
+2. **Finish recording (the key works; the free tier is the limit: 5 requests/min and 20/day per model):**
+   - `cd api && uv run python -m app.ai.record_demo --missing-only`. It keeps the verified recordings, waits out per-minute limits and stops on the daily one. Repeat the next day until all 16 copilot answers, 4 reports and the anomaly explanations are verified, or ask the user to enable billing on the key. Commit `api/app/ai/demo_cache/` each time;
+   - `make eval` needs about 100 calls, so do it with billing on or spread it over days. Commit `api/evals/results/latest.json`;
+   - fix the top failures with a prompt v2 (`api/app/prompts/copilot/v2.md`, `active.yml`, `CHANGELOG.md`). Bumping the version invalidates recorded copilot answers, so re-record them after;
+   - regenerate the snapshots (`make snapshots` with the API running) so they carry the AI reports and explanations.
 3. **L5:** README screenshots are done (`web/scripts/screenshots.sh`; re-run with `BASE=<vercel url>` after deploy). Still to do: a demo GIF, rehearse the demo script (PLAN.md §2.7) on the live URL, then tag `v1.0`.
 
 ## Not yet verified
