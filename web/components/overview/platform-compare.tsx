@@ -39,7 +39,7 @@ export function PlatformCompare({ hasRevenue }: { hasRevenue: boolean }) {
                       <PlatformIcon platform={r.platform} />
                       {PLATFORM_LABEL[r.platform]}
                     </span>
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-baseline gap-2">
                       <span className="text-muted-foreground text-xs">{eff.toUpperCase()}</span>
                       <span className="tabular font-semibold">{formatMetric(r[eff], hasRevenue ? "ratio" : "currency2", ccy)}</span>
                       <DeltaPill

@@ -26,7 +26,8 @@ const META = {
 } as const;
 
 /** The independent verifier's verdict (api/app/ai/verifier.py), with the details on click. */
-export function VerificationBadge({ v }: { v: Verification }) {
+/** `celebrate`: a just-finished answer; a verified one gets a single light sweep. */
+export function VerificationBadge({ v, celebrate = false }: { v: Verification; celebrate?: boolean }) {
   const m = META[v.status] ?? META.no_numbers;
   const Icon = m.icon;
   const detail =
@@ -43,6 +44,7 @@ export function VerificationBadge({ v }: { v: Verification }) {
           className={cn(
             "focus-visible:ring-ring/50 inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-xs font-medium outline-none focus-visible:ring-2",
             m.className,
+            celebrate && v.status === "verified" && "verified-sweep",
           )}
           aria-label={`Verification: ${m.label}, ${detail}. Show details`}
         >

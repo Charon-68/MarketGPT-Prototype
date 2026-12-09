@@ -9,6 +9,7 @@ import { PlatformIcon } from "@/components/app/platform-icon";
 import { DetailsView } from "@/components/dq/details-view";
 import { StatusBadge, type StatusTone } from "@/components/dq/status";
 import { checkMeta, checkTone, type DqCheck } from "@/components/dq/types";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PLATFORM_LABEL } from "@/lib/format";
@@ -74,7 +75,16 @@ export function ChecksTable({ checks }: { checks: DqCheck[] }) {
             <span className="text-right">Rows flagged</span>
             <span />
           </div>
-          {visible.length === 0 && <div className="text-muted-foreground px-4 py-10 text-center text-sm">No checks in this view.</div>}
+          {visible.length === 0 && (
+            <div className="text-muted-foreground flex flex-col items-center gap-3 px-4 py-10 text-center text-sm">
+              {filter === "failing" ? "Nothing flagged: every check passed." : filter === "passing" ? "No check passed cleanly in this view." : "No checks in this view."}
+              {filter !== "all" && (
+                <Button variant="outline" size="sm" onClick={() => setFilter("all")}>
+                  Show all checks
+                </Button>
+              )}
+            </div>
+          )}
           {visible.map((g) => {
             const meta = checkMeta(g.name);
             const isOpen = open.has(g.name);
@@ -85,7 +95,7 @@ export function ChecksTable({ checks }: { checks: DqCheck[] }) {
                   onClick={() => toggle(g.name)}
                   aria-expanded={isOpen}
                   className={cn(
-                    "hover:bg-muted/40 grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-b px-4 py-3 text-left transition-colors md:grid-cols-[110px_minmax(0,1fr)_120px_90px_28px] md:items-center",
+                    "hover:bg-muted/40 grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2 border-b px-4 py-3 text-left md:grid-cols-[110px_minmax(0,1fr)_120px_90px_28px] md:items-center",
                     isOpen && "bg-muted/30",
                   )}
                 >

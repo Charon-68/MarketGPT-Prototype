@@ -153,6 +153,10 @@
   --dur-fade: 280ms;
   --dur-letter: 320ms;
   --stagger-letter: 20ms;
+  /* details pass */
+  --dur-roll: 300ms;
+  --stagger-roll: 20ms;
+  --dur-sweep: 600ms;
 }
 
 .dark {
@@ -429,6 +433,35 @@
   }
 }
 
+/* RollingNumber: the 0–9 strip a digit column slides along (see components/kpi/rolling-number). */
+.roll-strip::before {
+  content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+  white-space: pre;
+  display: block;
+}
+
+/* Peak moment: one light pass across a freshly verified answer's chip. Never loops. */
+.verified-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.verified-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, color-mix(in oklch, var(--good) 45%, white 25%) 50%, transparent 75%);
+  opacity: 0.55;
+  transform: translateX(-110%);
+  animation: verified-sweep var(--dur-sweep) var(--ease-in-out) 1 both;
+}
+@keyframes verified-sweep {
+  to {
+    transform: translateX(110%);
+  }
+}
+
 @keyframes rim-travel {
   to {
     --rim-angle: 360deg;
@@ -445,6 +478,7 @@
   }
   /* motion pass: every new effect is static */
   .wm-play .wm-letter,
+  .verified-sweep::after,
   [class*="animate-collapsible"],
   [class*="animate-shake"],
   .starfield {
@@ -452,6 +486,7 @@
   }
 }
 /* ?static (screenshots, demos) gets the same treatment; the boot script never adds wm-play. */
+html.static-motion .verified-sweep::after,
 html.static-motion [class*="animate-collapsible"],
 html.static-motion [class*="animate-shake"],
 html.static-motion .starfield {

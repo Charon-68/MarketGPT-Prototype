@@ -193,6 +193,57 @@ Recommended: keep the toggle. Light becomes "paper": no starfield, glass turns t
 
 **Cut:** none of the requested items. Not attempted: shared-layout transitions between workspace pages (they would break the "no motion on frequent actions" rule).
 
+## Details pass (`feat/ui-details`, 2026-12-10)
+
+Gaps from a design-tips review, presentation only: the model still never computes a number. Already in place before this pass and not redone: button press 0.97, entrances from 0.97, popover transform-origin, hover gated to fine pointers, the theme boot script, right-aligned table numbers, `scroll-mt` on anchors, validate-on-blur, blue-tinted greys, layered shadows, tooltip `skipDelayDuration`, the API-waking notice.
+
+**Built:**
+- **Link preview** (`app/opengraph-image.tsx`).
+  - A 1200×630 image: a seeded star field, the wordmark, the headline, and "Concept build · not affiliated with YPoint Combinator".
+  - `metadataBase` is the production URL; Vercel preview deployments use their own `VERCEL_URL`.
+  - Open Graph and Twitter tags (`summary_large_image`) are set on the root layout.
+  - The portal and print routes inherit only these generic tags, so no client name or number reaches a shared link. Both are `noindex`.
+- **ErrorState** (`components/app/error-state.tsx`) replaces the error cards on the overview, alerts, advisor, report, data quality and evals.
+  - It shows what happened in plain words and the technical message in muted mono, with `role="alert"`.
+  - "Try again" calls the query's `refetch` and reads "Retrying…" (disabled) while it runs.
+  - With no data at all, the card stands alone: no skeletons pulsing under it forever.
+- **Reset brand.**
+  - The header button is labelled "Reset brand", alone and quiet (ghost, turns critical on hover).
+  - It resets at once and shows a toast with **Undo**, which restores a copy kept in memory. No confirm dialog.
+  - When the brand is already on the defaults, it says so instead.
+- **Empty states with a next step.** Each gets one button, and it is the view's only primary:
+  - Alerts: "Show all severities", else "Show expected moves", else "Ask the copilot what changed" (deep link with a starter question).
+  - Data-quality checks filter: "Show all checks".
+  - Lineage: "Upload a CSV export".
+  - AI ops: "Open the copilot". Its stale hint now names `GEMINI_API_KEY` (ADR-024).
+  - ⌘K: anything typed (≥2 characters) can be asked ("Ask: “…”"), so a search never dead-ends.
+- **Landing CTAs:** h-12 (h-13 on sm+), px-7, text-base. Each is still the only primary in view, the secondary link stays ghost, and they measure 48px at 375px.
+- **Toasts:** sonner 2.0.8 has no `pauseWhenPageIsHidden` prop, but its timer already pauses on `visibilitychange` (`useIsDocumentHidden`). Hover-pause is unchanged. No code needed.
+- **Status swap** (copilot "Connecting" → "Checking anomalies…").
+  - Uses `AnimatePresence mode="popLayout"`: the new line enters from opacity 0, 2px blur and y 4px, and the old one leaves the same way upward, in 180ms ease-out.
+  - The live region announces an sr-only copy; the animated lines are `aria-hidden`.
+  - It is plain text under still frames.
+- **RollingNumber** (`components/kpi/rolling-number.tsx`), on overview and portal KPI tiles.
+  - It takes the already-formatted string and rolls only the digit columns that changed (translateY, 300ms ease-out, 20ms stagger right to left). Other characters swap instantly.
+  - Tabular numerals; nothing rolls on first render.
+  - The 0–9 strip is CSS generated content, so it is never copied or read. The real value is in an sr-only span.
+  - `will-change` is set only while rolling.
+  - The overview query keeps the previous result during a client or date switch (`keepPreviousData`), so tiles stay mounted and roll instead of re-mounting.
+- **Verified sweep:**
+  - one light pass (600ms, ease-in-out, a transformed pseudo-element) across the Verified chip of the newest answer;
+  - never loops, nothing on flagged or partial results, off under still frames.
+- **Wake-up progress** (goal gradient, honest).
+  - While the topbar shows a snapshot, a 2px bar under it fills by elapsed time against a typical 45s cold start, held at 90%, then completes and fades when `/health` answers.
+  - The label reads "Waking the free API, usually under a minute · showing a snapshot meanwhile" (short form below xl). No fake step names.
+
+**Audits:**
+- **Baseline alignment:** mixed-size rows (KPI label + delta pill, Platforms "ROAS 3.02x", portal tiles) use `items-baseline`.
+- **Headings:** in copilot answers they have more space above than below (mt-6/mb-1.5, and the next block's top margin drops to 1.5).
+- **Hover:** instant on all-day items: table rows, DQ check rows, prompt rows, fact chips, toggles. Menu and cmdk items had no transition.
+- **Easing:** nothing used ease-in; the sidebar's `ease-linear` slides are now `--ease-in-out`.
+- **Pending labels:** every mutation button reads "…ing" and is disabled while pending: "Regenerating…", "Reading logo…", "Copying…", "Retrying…" ("Normalising…" was already there).
+- **Specific labels:** "Regenerate report", "Upload logo" / "Replace logo", "Reset brand".
+
 ## Credits
 
 Refraction technique: bilalgursen/liquid-glass (MIT) and the kube.io write-up on SVG displacement liquid glass. Interaction rules: Vercel Web Interface Guidelines, Emil Kowalski, Rauno Freiberg.

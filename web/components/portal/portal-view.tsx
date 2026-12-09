@@ -10,6 +10,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { PlatformIcon } from "@/components/app/platform-icon";
 import { BrandMark, BrandName } from "@/components/brand/logo";
 import { DeltaPill } from "@/components/kpi/kpi-card";
+import { RollingNumber } from "@/components/kpi/rolling-number";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -122,11 +123,13 @@ function PortalBody({ data }: { data: Portal }) {
               className={i === kpis.length - 1 && kpis.length % 2 === 1 ? "col-span-2 lg:col-span-1" : ""}
             >
               <Card className="gap-1 px-4 py-4">
-                <div className="text-muted-foreground flex items-center justify-between gap-2 text-xs font-medium">
+                <div className="text-muted-foreground flex items-baseline justify-between gap-2 text-xs font-medium">
                   {k.label}
                   <DeltaPill delta={d} goodDirection={k.good} />
                 </div>
-                <div className="tabular text-2xl font-semibold tracking-tight">{formatMetric(cur, k.format, ccy, k.format === "currency")}</div>
+                <div className="tabular text-2xl font-semibold tracking-tight">
+                  <RollingNumber value={formatMetric(cur, k.format, ccy, k.format === "currency")} />
+                </div>
                 <div className="text-muted-foreground text-[11px]">vs {formatMetric(prev, k.format, ccy, k.format === "currency")} before</div>
               </Card>
             </motion.div>

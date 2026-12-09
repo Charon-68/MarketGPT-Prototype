@@ -1,10 +1,13 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, BellOff, DatabaseZap, Info } from "lucide-react";
+import { BellOff, Bot, DatabaseZap, Eye, Info } from "lucide-react";
 import { parseAsBoolean, parseAsStringLiteral, useQueryStates } from "nuqs";
 
 import { PageHeader } from "@/components/app/page-header";
+import { ErrorState } from "@/components/app/error-state";
+import { ScopedLink } from "@/components/app/scoped-link";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,7 +38,7 @@ export function AlertsView() {
   );
   const all = scope === "all";
   const path = `/api/anomalies${qs({ client: all ? undefined : client, include_expected: expected || undefined })}`;
-  const { data, isLoading, error } = useQuery({ queryKey: [path], queryFn: () => apiGet<AnomaliesResponse>(path) });
+  const { data, isLoading, error, refetch } = useQuery({ queryKey: [path], queryFn: () => apiGet<AnomaliesResponse>(path) });
 
   const alerts = data?.alerts ?? [];
   const shown = severity ? alerts.filter((a) => a.severity === severity) : alerts;
@@ -73,12 +76,7 @@ export function AlertsView() {
         }
       />
 
-      {error && (
-        <Card className="mb-6 flex-row items-center gap-3 border-[var(--critical)]/40 p-4 text-sm" role="alert">
-          <AlertCircle className="size-4 text-[var(--critical)]" aria-hidden />
-          Could not load alerts: {(error as Error).message}
-        </Card>
-      )}
+      {error && <ErrorState what="Alerts" error={error} onRetry={refetch} />}
 
       <div className={cn("grid gap-3", tiles.length === 4 ? "grid-cols-2 lg:grid-cols-5" : "grid-cols-2 lg:grid-cols-4")}>
         {tiles.map((s) => {
@@ -127,7 +125,7 @@ export function AlertsView() {
       <div className="mt-6 space-y-3">
         {isLoading ? (
           Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 rounded-xl" />)
-        ) : shown.length === 0 ? (
+        ) : error && !data ? null : shown.length === 0 ? (
           <Card className="items-center gap-2 py-14 text-center">
             <BellOff className="text-muted-foreground size-6" aria-hidden />
             <div className="text-sm font-medium">{severity ? `No ${SEVERITY[severity].label.toLowerCase()} alerts` : "No alerts"}</div>
@@ -135,6 +133,22 @@ export function AlertsView() {
               {all ? "Nothing unusual across the portfolio." : `Nothing unusual for ${info?.name ?? "this client"} in the data window.`}
               {!expected && " Moves during planned promotions are hidden; switch on “Show expected” to see them."}
             </p>
+            {/* One obvious next step, and the only primary button on this view. */}
+            <div className="mt-2">
+              {severity && alerts.length > 0 ? (
+                <Button onClick={() => setFilters({ severity: null })}>Show all severities</Button>
+              ) : !expected ? (
+                <Button onClick={() => setFilters({ expected: true })}>
+                  <Eye aria-hidden /> Show expected moves
+                </Button>
+              ) : (
+                <Button asChild>
+                  <ScopedLink href={`/workspace/copilot?q=${encodeURIComponent("What changed in the last 7 days compared with the week before?")}`}>
+                    <Bot aria-hidden /> Ask the copilot what changed
+                  </ScopedLink>
+                </Button>
+              )}
+            </div>
           </Card>
         ) : (
           shown.map((a, i) => <AlertCard key={a.id} alert={a} showClient={all} index={i} />)

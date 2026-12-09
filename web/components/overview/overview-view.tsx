@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Bot, FileText } from "lucide-react";
+import { Bot, FileText } from "lucide-react";
 
 import { PageHeader } from "@/components/app/page-header";
 import { ScopedLink } from "@/components/app/scoped-link";
@@ -11,7 +11,7 @@ import { PacingCard } from "@/components/overview/pacing-card";
 import { PlatformCompare } from "@/components/overview/platform-compare";
 import { TrendChart } from "@/components/overview/trend-chart";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { ErrorState } from "@/components/app/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentClient, useScoped } from "@/hooks/use-api";
 import { PRESET_LABEL, useScope } from "@/hooks/use-scope";
@@ -24,7 +24,7 @@ const LEAD_KPIS = ["spend", "conversions", "cpa", "cvr", "ctr", "cpc"];
 export function OverviewView() {
   const { preset } = useScope();
   const client = useCurrentClient();
-  const { data, isLoading, error } = useScoped<Overview>("/api/overview");
+  const { data, isLoading, error, refetch } = useScoped<Overview>("/api/overview", {}, true, { keepPrevious: true });
   const hasRevenue = (client?.goal ?? "").toLowerCase().includes("roas") || (data?.kpis.find((k) => k.metric === "revenue")?.value ?? 0) > 0;
   const keys = hasRevenue ? REVENUE_KPIS : LEAD_KPIS;
   const kpis = keys.map((k) => data?.kpis.find((x) => x.metric === k)).filter(Boolean);
@@ -61,13 +61,11 @@ export function OverviewView() {
         }
       />
 
-      {error && (
-        <Card className="mb-6 flex-row items-center gap-3 border-[var(--critical)]/40 p-4 text-sm">
-          <AlertCircle className="size-4 text-[var(--critical)]" />
-          Could not load data: {(error as Error).message}
-        </Card>
-      )}
+      {error && <ErrorState what="The overview" error={error} onRetry={refetch} />}
 
+      {/* With no data at all, the error card stands alone: no skeletons pulsing forever under it. */}
+      {!(error && !data) && (
+      <>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {isLoading || !data
           ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[145px] rounded-xl" />)
@@ -75,18 +73,20 @@ export function OverviewView() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <TrendChart hasRevenue={hasRevenue} />
+        <div className="min-w-0 lg:col-span-2">
+          <TrendChart hasRevenue={data ? hasRevenue : undefined} />
         </div>
         <PlatformCompare hasRevenue={hasRevenue} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <CampaignTable hasRevenue={hasRevenue} />
         </div>
         <PacingCard />
       </div>
+      </>
+      )}
     </div>
   );
 }

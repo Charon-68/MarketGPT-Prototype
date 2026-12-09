@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "@/components/ui/slider";
 import { useClients } from "@/hooks/use-api";
-import { type Brand, BRAND_PRESETS, type BrandFont, FONT_STACKS } from "@/lib/brand";
+import { type Brand, BRAND_PRESETS, type BrandFont, DEFAULT_BRAND, FONT_STACKS } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { shake } from "@/lib/shake";
 
@@ -35,11 +35,24 @@ export function SettingsView() {
         title="White-label brand"
         description="Your agency's name, logo, colours, corners and type. Applies instantly across the workspace, the client portal and printed reports."
         actions={
-          <Button variant="outline" size="sm" onClick={() => {
+          // Alone in the header, quiet until hovered, and undoable: no confirm dialog needed.
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground hover:text-[var(--critical)]"
+            onClick={() => {
+              if (JSON.stringify(brand) === JSON.stringify(DEFAULT_BRAND)) {
+                toast("Already on the MarketGPT defaults");
+                return;
+              }
+              const previous = { ...brand }; // kept in memory for Undo
               resetBrand();
-              toast.success("Brand reset to MarketGPT defaults");
-            }}>
-            <RotateCcw /> Reset
+              toast.success("Brand reset to MarketGPT defaults", {
+                action: { label: "Undo", onClick: () => setBrand(previous) },
+              });
+            }}
+          >
+            <RotateCcw /> Reset brand
           </Button>
         }
       />
@@ -230,6 +243,7 @@ function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | n
   const input = useRef<HTMLInputElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const [tooLarge, setTooLarge] = useState(false);
+  const [reading, setReading] = useState(false);
   return (
     <div className="space-y-1.5">
       <Label>Logo</Label>
@@ -242,8 +256,9 @@ function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | n
             <span className="text-muted-foreground text-[10px]">none</span>
           )}
         </div>
-        <Button variant="outline" size="sm" onClick={() => input.current?.click()}>
-          <ImageUp /> {brand.logoDataUrl ? "Replace" : "Upload"}
+        <Button variant="outline" size="sm" onClick={() => input.current?.click()} disabled={reading}>
+          {reading ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <ImageUp />}
+          {reading ? "Reading logo…" : brand.logoDataUrl ? "Replace logo" : "Upload logo"}
         </Button>
         {brand.logoDataUrl && (
           <Button variant="ghost" size="icon-sm" onClick={() => onChange(null)} aria-label="Remove logo">
@@ -266,12 +281,17 @@ function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | n
               return;
             }
             setTooLarge(false);
+            setReading(true);
             const reader = new FileReader();
             reader.onload = () => {
+              setReading(false);
               onChange(String(reader.result));
               toast.success("Logo updated");
             };
-            reader.onerror = () => toast.error("Could not read that file");
+            reader.onerror = () => {
+              setReading(false);
+              toast.error("Could not read that file");
+            };
             reader.readAsDataURL(file);
           }}
         />
@@ -346,7 +366,8 @@ function PortalLinks() {
                   setBusy(null);
                 }}
               >
-                {busy === c.client_id ? <Loader2 className="animate-spin" /> : <Link2 />} Copy<span className="hidden sm:inline"> link</span>
+                {busy === c.client_id ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Link2 />}
+                {busy === c.client_id ? "Copying…" : <>Copy<span className="hidden sm:inline"> link</span></>}
               </Button>
             </div>
           </li>

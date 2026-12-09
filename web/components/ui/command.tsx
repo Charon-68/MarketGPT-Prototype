@@ -48,10 +48,6 @@ function CommandDialog({
 }) {
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn(
           "glass-specular top-1/3 translate-y-0 overflow-hidden rounded-2xl! p-0 duration-75 data-open:[--tw-enter-scale:1]! data-closed:[--tw-exit-scale:1]!",
@@ -59,6 +55,11 @@ function CommandDialog({
         )}
         showCloseButton={showCloseButton}
       >
+        {/* Inside the content so the open dialog is labelled and the closed one leaves no heading behind. */}
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
         {/* cmdk's items and input read their store from this root; without it, opening throws. */}
         <Command className="**:data-[slot=command-input-wrapper]:h-auto **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground">
           {children}

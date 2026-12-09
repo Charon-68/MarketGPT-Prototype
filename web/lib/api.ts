@@ -15,6 +15,11 @@ export class ApiError extends Error {
 }
 
 let usingSnapshots = false;
+let snapshotSince = 0;
+/** When the current snapshot stretch began (ms epoch), for the wake-up progress bar. */
+export function snapshotStartedAt() {
+  return snapshotSince;
+}
 const listeners = new Set<(v: boolean) => void>();
 export function onSnapshotMode(fn: (v: boolean) => void) {
   listeners.add(fn);
@@ -26,6 +31,7 @@ export function onSnapshotMode(fn: (v: boolean) => void) {
 function setSnapshotMode(v: boolean) {
   if (usingSnapshots === v) return;
   usingSnapshots = v;
+  if (v) snapshotSince = Date.now();
   if (v) setConnecting(false);
   listeners.forEach((l) => l(v));
 }

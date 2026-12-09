@@ -34,7 +34,7 @@ export function FactChip({ display, fact, factId }: { display: React.ReactNode; 
           type="button"
           onPointerEnter={enter}
           onPointerLeave={leave}
-          className="tabular hit-area text-foreground relative decoration-brand/50 hover:bg-brand/12 focus-visible:ring-ring/60 data-[state=open]:bg-brand/15 -mx-0.5 inline cursor-help rounded-[5px] bg-[color-mix(in_oklch,var(--brand)_9%,transparent)] px-1 py-px font-medium underline decoration-dotted underline-offset-[3px] transition-colors outline-none focus-visible:ring-2"
+          className="tabular hit-area text-foreground relative decoration-brand/50 hover:bg-brand/12 focus-visible:ring-ring/60 data-[state=open]:bg-brand/15 -mx-0.5 inline cursor-help rounded-[5px] bg-[color-mix(in_oklch,var(--brand)_9%,transparent)] px-1 py-px font-medium underline decoration-dotted underline-offset-[3px] outline-none focus-visible:ring-2"
         >
           {display}
           <span className="sr-only"> ({fact?.label ?? factId}; show source)</span>

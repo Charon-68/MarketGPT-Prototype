@@ -3,8 +3,10 @@
 import { Activity } from "lucide-react";
 
 import { SectionTitle } from "@/components/app/page-header";
+import { ScopedLink } from "@/components/app/scoped-link";
 import { StatusBadge } from "@/components/dq/status";
 import { pct, type Telemetry } from "@/components/evals/types";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -88,9 +90,12 @@ export function AiOps({ data, isLoading }: { data?: Telemetry; isLoading: boolea
             {data.demo_mode
               ? " The API is in demo mode, so the AI screens are serving recorded answers and nothing here is billed."
               : !data.live_available
-                ? " Add ANTHROPIC_API_KEY to api/.env to enable live calls."
+                ? " Add the model key (GEMINI_API_KEY, or ANTHROPIC_API_KEY with LLM_PROVIDER=anthropic) to api/.env to enable live calls."
                 : ""}
           </p>
+          <Button variant="outline" size="sm" className="mt-2" asChild>
+            <ScopedLink href="/workspace/copilot">Open the copilot</ScopedLink>
+          </Button>
         </Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[360px_minmax(0,1fr)]">

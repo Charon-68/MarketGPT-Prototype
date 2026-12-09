@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Bot } from "lucide-react";
+import { Bot } from "lucide-react";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -10,7 +10,7 @@ import { RecommendationCard } from "@/components/advisor/recommendation-card";
 import { WhatIfPanel } from "@/components/advisor/whatif-panel";
 import { WhySection } from "@/components/advisor/why-section";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { ErrorState } from "@/components/app/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentClient } from "@/hooks/use-api";
 import { useScope } from "@/hooks/use-scope";
@@ -23,7 +23,7 @@ type EvalsLite = { advisor?: { elasticity_mae?: number; elasticity_mae_unpooled?
 export function AdvisorView() {
   const { client } = useScope();
   const c = useCurrentClient();
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["advisor", client],
     queryFn: () => apiGet<Advice>(`/api/advisor${qs({ client })}`),
   });
@@ -53,14 +53,9 @@ export function AdvisorView() {
         }
       />
 
-      {error && (
-        <Card className="mb-6 flex-row items-center gap-3 border-[var(--critical)]/40 p-4 text-sm">
-          <AlertCircle className="size-4 text-[var(--critical)]" />
-          Could not load the advisor: {(error as Error).message}
-        </Card>
-      )}
+      {error && <ErrorState what="The budget advisor" error={error} onRetry={refetch} />}
 
-      {isLoading || !data ? (
+      {!data && error ? null : isLoading || !data ? (
         <div className="space-y-4">
           <Skeleton className="h-52 rounded-xl" />
           <Skeleton className="h-[520px] rounded-xl" />

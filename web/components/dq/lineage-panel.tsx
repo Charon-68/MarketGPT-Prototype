@@ -3,9 +3,11 @@
 import { ArrowRight, Database, FileText } from "lucide-react";
 
 import { SectionTitle } from "@/components/app/page-header";
+import { ScopedLink } from "@/components/app/scoped-link";
 import { PlatformIcon } from "@/components/app/platform-icon";
 import { StatusBadge } from "@/components/dq/status";
 import { humanize, parseJson, type Lineage } from "@/components/dq/types";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -39,7 +41,12 @@ export function LineagePanel({ data, isLoading, client }: { data?: Lineage; isLo
         {isLoading ? (
           <Skeleton className="h-64" />
         ) : !files.length ? (
-          <p className="text-muted-foreground py-8 text-center text-sm">No ingest records for this client.</p>
+          <div className="text-muted-foreground flex flex-col items-center gap-3 py-8 text-center text-sm">
+            No ingest records for this client.
+            <Button variant="outline" size="sm" asChild>
+              <ScopedLink href="/workspace/upload">Upload a CSV export</ScopedLink>
+            </Button>
+          </div>
         ) : (
           <>
             <div className="grid grid-cols-2 items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
