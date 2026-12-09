@@ -138,7 +138,7 @@ def _template_report(pack: dict[str, Any]) -> dict[str, Any]:
             highlights.append(f"`{c['campaign_name'].strip()}` led on {eff.upper()} at {{{{fact:{cid}}}}}.")
     for a in s["alerts"]:
         if a["tone"] == "good":
-            highlights.append(f"{a['metric']} on {a['platform'].title()} moved {{{{fact:{a['key']}.delta_pct}}}} "
+            highlights.append(f"{a['metric']} on {_platform(a['platform'])} moved {{{{fact:{a['key']}.delta_pct}}}} "
                               f"vs baseline ({a['start']} to {a['end']}).")
     if pack["has_revenue"]:
         highlights.append("Revenue was {{fact:kpi.revenue}} ({{fact:kpi.revenue.delta_pct}} week on week).")
@@ -147,7 +147,7 @@ def _template_report(pack: dict[str, Any]) -> dict[str, Any]:
     concerns = []
     for a in s["alerts"]:
         if a["tone"] == "bad":
-            concerns.append(f"{a['metric']} on {a['platform'].title()} moved {{{{fact:{a['key']}.delta_pct}}}} "
+            concerns.append(f"{a['metric']} on {_platform(a['platform'])} moved {{{{fact:{a['key']}.delta_pct}}}} "
                             f"vs baseline ({a['start']} to {a['end']}), main driver: {a['main_driver']} "
                             f"({{{{fact:{a['key']}.{a['main_driver']}.delta_pct}}}}).")
     concerns.append("Month-end spend is projected at {{fact:pacing.projected_pct}} of plan.")
@@ -156,10 +156,17 @@ def _template_report(pack: dict[str, Any]) -> dict[str, Any]:
         steps.append("Check conversion tracking (pixel/tag) on the affected platform: CPC was steady while CVR fell.")
     if s.get("advisor") and s["advisor"]["moves"]:
         m = s["advisor"]["moves"][0]
-        steps.append(f"Test moving {{{{fact:adv.move1.amount_30d}}}} over 30 days from {m['from'].title()} to "
-                     f"{m['to'].title()} ({s['advisor']['confidence']} confidence, observational).")
+        steps.append(f"Test moving {{{{fact:adv.move1.amount_30d}}}} over 30 days from {_platform(m['from'])} to "
+                     f"{_platform(m['to'])} ({s['advisor']['confidence']} confidence, observational).")
     steps.append("Review the weakest campaigns by efficiency before scaling budget.")
     return {"headline": headline, "highlights": highlights[:3], "concerns": concerns[:3], "next_steps": steps[:3]}
+
+
+PLATFORM_LABELS = {"meta": "Meta", "google": "Google Ads", "tiktok": "TikTok"}
+
+
+def _platform(p: str) -> str:
+    return PLATFORM_LABELS.get(p, p.title())
 
 
 def _slug(v: Any) -> str:
