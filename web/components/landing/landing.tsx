@@ -1,16 +1,20 @@
 "use client";
 
 import { ArrowRight, FileSpreadsheet, ShieldCheck, Sparkles } from "lucide-react";
-import { MotionConfig, motion } from "motion/react";
+import { MotionConfig, cubicBezier, motion, useScroll, useTransform } from "motion/react";
+import { useRef } from "react";
 import Link from "next/link";
 
 import { useOverclaim } from "@/components/landing/data";
 import { HeroMock } from "@/components/landing/hero-mock";
+import { HoloCard } from "@/components/landing/holo-card";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Pillars } from "@/components/landing/pillars";
 import { Reveal } from "@/components/landing/reveal";
 import { Button } from "@/components/ui/button";
 import { BRAND_PRESETS, FONT_STACKS } from "@/lib/brand";
+import { EASE } from "@/lib/motion";
+import { useStill } from "@/lib/use-still";
 
 const DEMO_HREF = "/workspace?client=lumen";
 
@@ -47,6 +51,9 @@ export function Landing() {
               body="The model never computes a number. It decides what to ask; deterministic SQL answers; a verifier checks the prose before anyone reads it."
             />
             <HowItWorks />
+            <Reveal className="mt-14 sm:mt-16">
+              <HoloCard />
+            </Reveal>
           </div>
         </section>
         <CTA />
@@ -56,7 +63,9 @@ export function Landing() {
   );
 }
 
-function Wordmark() {
+const WORD = "MarketGPT";
+
+function Wordmark({ reveal = false }: { reveal?: boolean }) {
   return (
     <span className="flex items-center gap-2">
       <span
@@ -65,7 +74,19 @@ function Wordmark() {
       >
         M<span className="absolute inset-0 bg-gradient-to-b from-white/25 to-transparent" />
       </span>
-      <span className="font-semibold tracking-tight">MarketGPT</span>
+      {reveal ? (
+        // Letters rise into place on the first visit per session (`wm-play`, set before paint by
+        // WORDMARK_BOOT_SCRIPT). At rest, and in the server HTML, they're simply the word.
+        <span className="inline-flex overflow-hidden pb-px font-semibold tracking-tight" aria-hidden>
+          {WORD.split("").map((ch, i) => (
+            <span key={i} className="wm-letter" style={{ "--i": i } as React.CSSProperties}>
+              {ch}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="font-semibold tracking-tight">{WORD}</span>
+      )}
     </span>
   );
 }
@@ -75,7 +96,7 @@ function Nav() {
     <header className="bg-background/70 sticky top-0 z-40 border-b backdrop-blur-xl">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" aria-label="MarketGPT home">
-          <Wordmark />
+          <Wordmark reveal />
         </Link>
         <nav className="text-muted-foreground hidden items-center gap-6 text-sm md:flex">
           <a href="#problem" className="hover:text-foreground transition-colors">
@@ -98,29 +119,48 @@ function Nav() {
   );
 }
 
+const easeInOut = cubicBezier(...EASE.inOut);
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/**
+ * The hero is fully visible in the server HTML (its h1 is the largest paint). Motion here is
+ * scroll-linked and pose-to-pose: as the page scrolls through the first ~60vh, the copy recedes
+ * (scale 1 → 0.94, a small lift, text fading to no less than 0.4) while the product frame below
+ * grows from an inset card to full width. One thing in focus at a time. Under reduced motion
+ * or `?static` both sit in their finished poses.
+ */
 function Hero() {
+  const still = useStill();
+  const { scrollY } = useScroll();
+  const recede = useTransform(scrollY, (y) =>
+    typeof window === "undefined" ? 0 : easeInOut(clamp01(y / (window.innerHeight * 0.6))),
+  );
+  const scale = useTransform(recede, [0, 1], [1, 0.94]);
+  const lift = useTransform(recede, [0, 1], [0, -24]);
+  const fade = useTransform(recede, [0, 1], [1, 0.4]);
+  const textFade = still ? undefined : { opacity: fade };
+
   return (
     <section className="relative overflow-hidden">
       <div className="brand-glow pointer-events-none absolute inset-0" />
       <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_55%_at_50%_0%,black,transparent)]" />
       <div className="relative mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-28">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto max-w-3xl text-center"
-        >
+        {/* transform only on this wrapper: the badge inside is frosted, so no opacity here */}
+        <motion.div style={still ? undefined : { scale, y: lift }} className="mx-auto max-w-3xl origin-top text-center">
           <span className="bg-background/60 text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs backdrop-blur">
             <span className="size-1.5 rounded-full bg-[var(--brand-accent)]" />
             Concept build · synthetic data<span className="hidden sm:inline"> · every number verified</span>
           </span>
-          <h1 className="mt-6 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
+          <motion.h1 style={textFade} className="mt-6 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
             The AI analyst for agencies that <span className="text-gradient-brand">never makes up a number.</span>
-          </h1>
-          <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg">
+          </motion.h1>
+          <motion.p
+            style={textFade}
+            className="text-muted-foreground mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg"
+          >
             MarketGPT unifies Meta, Google Ads and TikTok into one checked warehouse, answers questions in plain English, and
             binds every figure it writes to the SQL that produced it.
-          </p>
+          </motion.p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button size="lg" className="h-11 px-5 text-[15px]" asChild>
               <Link href={DEMO_HREF}>
@@ -134,11 +174,27 @@ function Hero() {
             </Button>
           </div>
         </motion.div>
-        <div className="mt-14 sm:mt-20">
-          <HeroMock />
-        </div>
+        <ExpandingFrame still={still} />
       </div>
     </section>
+  );
+}
+
+/**
+ * The product frame starts inset (scale 0.9, a softer 28px corner) and grows to full width as
+ * its top travels from the bottom of the viewport to its upper third. Scroll-linked, so it's
+ * interruptible and reverses on the way back up. Transform on the wrapper only: the KPI tiles
+ * inside refract, and opacity or filter on an ancestor would blind their backdrop.
+ */
+function ExpandingFrame({ still }: { still: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.3"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1], { ease: easeInOut });
+  const radius = useTransform(scrollYProgress, [0, 1], [28, 16], { ease: easeInOut });
+  return (
+    <motion.div ref={ref} style={still ? undefined : { scale }} className="mt-14 origin-top sm:mt-20">
+      <HeroMock radius={still ? undefined : radius} />
+    </motion.div>
   );
 }
 

@@ -26,7 +26,29 @@ export function onSnapshotMode(fn: (v: boolean) => void) {
 function setSnapshotMode(v: boolean) {
   if (usingSnapshots === v) return;
   usingSnapshots = v;
+  if (v) setConnecting(false);
   listeners.forEach((l) => l(v));
+}
+
+/**
+ * Doherty threshold: if the API hasn't answered anything yet and a request is still pending
+ * after WAKING_NOTE_MS, say so (the topbar shows "Connecting to the API…") instead of leaving
+ * only skeletons. Cleared by the first answer or by the switch to snapshots.
+ */
+const WAKING_NOTE_MS = 400;
+let connecting = false;
+const connectingListeners = new Set<(v: boolean) => void>();
+export function onApiConnecting(fn: (v: boolean) => void) {
+  connectingListeners.add(fn);
+  fn(connecting);
+  return () => {
+    connectingListeners.delete(fn);
+  };
+}
+function setConnecting(v: boolean) {
+  if (connecting === v) return;
+  connecting = v;
+  connectingListeners.forEach((l) => l(v));
 }
 
 export function snapshotKey(path: string) {
@@ -63,6 +85,7 @@ export function wakeApi(): Promise<void> {
     .then((r) => {
       if (r.ok) {
         apiAwake = true;
+        setConnecting(false);
         setSnapshotMode(false);
       }
     })
@@ -84,6 +107,7 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
     }
   }
   const slowOk = path.includes("refresh="); // deliberate regeneration can take a while
+  const note = apiAwake ? undefined : setTimeout(() => !apiAwake && setConnecting(true), WAKING_NOTE_MS);
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {
@@ -92,6 +116,7 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
       signal: init?.signal ?? (slowOk ? undefined : AbortSignal.timeout(GET_TIMEOUT_MS)),
     });
   } catch (e) {
+    clearTimeout(note);
     void wakeApi();
     try {
       return await fetchSnapshot<T>(path);
@@ -104,7 +129,9 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
       throw e;
     }
   }
+  clearTimeout(note);
   apiAwake = true;
+  setConnecting(false);
   if (res.status >= 500 || res.status === 0) {
     try {
       return await fetchSnapshot<T>(path);

@@ -48,7 +48,7 @@ function Slider({
       {Array.from({ length: _values.length }, (_, index) => (
         <SliderThumb
           key={index}
-          className="relative block size-4 shrink-0 rounded-full border border-white/70 bg-white/90 shadow-[0_1px_3px_oklch(0_0_0/35%),inset_0_1px_0_white] ring-ring/50 transition-[scale,box-shadow,background-color] duration-(--dur-lens) ease-(--ease-lens) select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:scale-[1.45] active:bg-white/25 active:[backdrop-filter:var(--glass-refract,blur(2px))] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50"
+          className="relative block size-4 shrink-0 rounded-full border border-white/70 bg-white/90 shadow-[0_1px_3px_oklch(0_0_0/35%),inset_0_1px_0_white] ring-ring/50 transition-[scale,box-shadow,background-color] duration-(--dur-lens) ease-(--ease-lens) select-none after:absolute after:-inset-2 pointer-coarse:after:-inset-3.5 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:scale-[1.45] active:bg-white/25 active:[backdrop-filter:var(--glass-refract,blur(2px))] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>
