@@ -97,3 +97,13 @@ The agency workspace is open. The client portal at `/portal/[token]` uses a sign
 
 ## ADR-018: Prompts are versioned files
 `api/app/prompts/<task>/v<N>.md` plus `api/app/prompts/CHANGELOG.md` (what changed, why, eval delta). Active versions are set in `api/app/prompts/active.yml`. Eval results are stored per version in `api/evals/results/`.
+
+## ADR-019: Next.js 16 instead of 15 (supersedes the version in the stack table)
+- **Decision:** the web app uses Next.js 16.5 (current stable on build day) with React 19.3, Turbopack, and Cache Components on (the create-next-app default).
+- **Why:** starting a new project on the previous major buys nothing and loses Turbopack builds and the newer prefetching. shadcn/ui supports it.
+- **Consequence:** with Cache Components on, any client component that reads URL state (nuqs/`useSearchParams`) must sit inside `<Suspense>`. The workspace layout does this once.
+
+## ADR-020: No dual-axis charts
+- **Decision:** the overview trend uses a metric switcher (Spend / Revenue / ROAS / Conversions / CPA) and small multiples, not a dual-axis spend+ROAS chart as TASKS T2.2 originally said.
+- **Why:** two y-scales on one plot let the reader infer a relationship from where the designer put the axes. This is the most common chart mistake in agency reports, and avoiding it is part of the "trustworthy numbers" story.
+- **Also:** platform colours are fixed slots of a colour-blind-validated categorical palette (Meta blue, Google orange, TikTok aqua). They never change with the white-label brand, so a platform keeps its colour on every screen.
