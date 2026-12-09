@@ -1,0 +1,1 @@
+{"calls":0,"errors":0,"refusals":0,"cost_usd":0,"tokens_today":0,"daily_token_cap":2000000,"cache_hit_ratio":null,"latency_p50_ms":null,"latency_p95_ms":null,"by_task":{},"recent":[],"model":"claude-opus-5-5","live_available":false,"demo_mode":true,"prompt_versions":{"copilot":"v1","report":"v1","anomaly_explain":"v1","advisor_rationale":"v1"}}
