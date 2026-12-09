@@ -22,7 +22,7 @@ export function ClientSwitcher() {
   const { data: clients } = useClients();
   return (
     <Select value={client} onValueChange={(v) => setScope({ client: v, platforms: [] })}>
-      <SelectTrigger size="sm" className="w-[210px] font-medium" aria-label="Client">
+      <SelectTrigger size="sm" className="w-[132px] min-w-0 font-medium sm:w-[210px]" aria-label="Client">
         <SelectValue placeholder="Client" />
       </SelectTrigger>
       <SelectContent>
@@ -56,7 +56,7 @@ function DateRangeSelect() {
   const { preset, setScope } = useScope();
   return (
     <Select value={preset} onValueChange={(v) => setScope({ preset: v as (typeof PRESETS)[number] })}>
-      <SelectTrigger size="sm" className="w-[190px]" aria-label="Date range">
+      <SelectTrigger size="sm" className="w-[128px] min-w-0 sm:w-[190px]" aria-label="Date range">
         <CalendarDays className="text-muted-foreground" />
         <SelectValue />
       </SelectTrigger>
@@ -138,9 +138,9 @@ export function Topbar({ title }: { title?: string }) {
   const { data: clients } = useClients();
   const c = clients?.find((x) => x.client_id === client);
   return (
-    <header className="bg-background/80 sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-md md:rounded-t-xl">
+    <header className="bg-background/80 sticky top-0 z-20 flex h-14 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden border-b px-2 backdrop-blur-md sm:gap-2 sm:px-3 md:rounded-t-xl">
       <SidebarTrigger />
-      <Separator orientation="vertical" className="mx-1 h-5" />
+      <Separator orientation="vertical" className="mx-1 hidden h-5 sm:block" />
       <ClientSwitcher />
       {c && (
         <span className="text-muted-foreground hidden text-xs 2xl:inline">
@@ -148,9 +148,9 @@ export function Topbar({ title }: { title?: string }) {
         </span>
       )}
       {title && <span className="sr-only">{title}</span>}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
         <SnapshotBadge />
-        <div className="hidden md:block">
+        <div className="hidden xl:block">
           <PlatformFilter />
         </div>
         <DateRangeSelect />

@@ -1,5 +1,7 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { apiGet } from "@/lib/api";
 import { Bot, Building2, Moon, Palette } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -22,10 +24,10 @@ import { useClients } from "@/hooks/use-api";
 import { useScope } from "@/hooks/use-scope";
 import { BRAND_PRESETS } from "@/lib/brand";
 
+/** Fallback only: the menu shows the API's per-client suggestions (the same list recorded answers are keyed on). */
 export const STARTER_QUESTIONS = [
-  "Why did Lumen's CPA spike last week?",
   "Compare ROAS by platform for the last 30 days",
-  "Which campaigns should we pause?",
+  "Which campaigns should we pause or scale, and why?",
   "How is spend pacing against the December budget?",
 ];
 
@@ -35,6 +37,13 @@ export function CommandMenu({ open, setOpen }: { open: boolean; setOpen: (v: boo
   const { setScope } = useScope();
   const { data: clients } = useClients();
   const { setBrand } = useBrand();
+  const { client } = useScope();
+  const { data: suggested } = useQuery({
+    queryKey: ["suggested", client],
+    queryFn: () => apiGet<{ questions: { question: string }[] }>(`/api/copilot/suggested?client=${client}`),
+    enabled: open,
+  });
+  const starters = suggested?.questions.map((q) => q.question) ?? STARTER_QUESTIONS;
   const { resolvedTheme, setTheme } = useTheme();
 
   useEffect(() => {
@@ -59,7 +68,7 @@ export function CommandMenu({ open, setOpen }: { open: boolean; setOpen: (v: boo
       <CommandList>
         <CommandEmpty>No match. Press enter in the Copilot to ask anything.</CommandEmpty>
         <CommandGroup heading="Ask the copilot">
-          {STARTER_QUESTIONS.map((q) => (
+          {starters.map((q) => (
             <CommandItem key={q} value={`ask ${q}`} onSelect={() => run(() => router.push(scoped(`/workspace/copilot?q=${encodeURIComponent(q)}`)))}>
               <Bot />
               {q}
