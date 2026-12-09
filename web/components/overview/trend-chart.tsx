@@ -65,7 +65,7 @@ export function TrendChart({ hasRevenue }: { hasRevenue: boolean }) {
         <SectionTitle
           hint={m.additive ? "Stacked by platform: the top edge is the total" : "Per platform, dashed = blended across platforms"}
           right={
-            <Tabs value={m.key} onValueChange={setMetric}>
+            <Tabs value={m.key} onValueChange={setMetric} className="max-w-full overflow-x-auto">
               <TabsList className="h-8">
                 {metrics.map((x) => (
                   <TabsTrigger key={x.key} value={x.key} className="px-2.5 text-xs">

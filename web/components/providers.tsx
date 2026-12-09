@@ -1,6 +1,7 @@
 "use client";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig, MotionGlobalConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import { useEffect, useState } from "react";
 
@@ -8,6 +9,12 @@ import { BrandProvider } from "@/components/brand/brand-provider";
 import { onSnapshotMode, wakeApi } from "@/lib/api";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+
+// ?static renders every animation at its end state (README screenshots). Set at module load:
+// child components start their animations before any parent effect would run.
+if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("static")) {
+  MotionGlobalConfig.skipAnimations = true;
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -32,10 +39,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
         <BrandProvider>
-          <TooltipProvider delayDuration={150}>
-            {children}
-            <Toaster richColors position="bottom-right" />
-          </TooltipProvider>
+          <MotionConfig reducedMotion="user">
+            <TooltipProvider delayDuration={150}>
+              {children}
+              <Toaster richColors position="bottom-right" />
+            </TooltipProvider>
+          </MotionConfig>
         </BrandProvider>
       </QueryClientProvider>
     </ThemeProvider>

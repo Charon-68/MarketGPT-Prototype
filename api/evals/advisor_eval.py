@@ -42,7 +42,8 @@ def _oracle(curves: dict[str, dict], current: dict[str, float], key: str) -> dic
     return spend
 
 
-def run() -> dict:
+def run(write: bool = True) -> dict:
+    """Score against ground truth; write results/*_latest.json unless write=False (tests)."""
     truth = json.loads((DATA_DIR / "ground_truth" / "curves.json").read_text())["curves"]
     by_client: dict[str, dict[str, dict]] = {}
     for c in truth:
@@ -80,9 +81,10 @@ def run() -> dict:
            if fits else None,
            "harmful_recommendations": sum(c["harmful"] for c in clients),
            "fits": fits, "clients": clients}
-    path = API_DIR / "evals" / "results" / "advisor_latest.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out, indent=2))
+    if write:
+        path = API_DIR / "evals" / "results" / "advisor_latest.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(out, indent=2))
     return out
 
 

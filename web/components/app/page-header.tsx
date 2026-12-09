@@ -27,8 +27,8 @@ export function PageHeader({
 
 export function SectionTitle({ children, hint, right }: { children: React.ReactNode; hint?: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <div>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="min-w-0">
         <h2 className="text-sm font-semibold">{children}</h2>
         {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
       </div>
