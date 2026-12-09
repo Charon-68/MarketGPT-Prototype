@@ -33,8 +33,9 @@ lint: ## Lint Python and TypeScript
 	cd api && uv run ruff check app tests evals
 	cd web && pnpm lint
 
-eval: ## Run the copilot golden-set eval + anomaly and advisor evals
-	cd api && uv run python -m evals.run && uv run python -m evals.anomaly_eval && uv run python -m evals.advisor_eval
+eval: ## Anomaly + advisor evals, then the copilot golden set (needs ANTHROPIC_API_KEY)
+	cd api && uv run python -m evals.anomaly_eval && uv run python -m evals.advisor_eval
+	-cd api && uv run python -m evals.run
 
 snapshots: ## Regenerate the web app's static API snapshots (API must be running)
 	cd web && pnpm snapshots
