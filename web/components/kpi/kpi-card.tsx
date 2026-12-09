@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { motion } from "motion/react";
 
 import { Sparkline } from "@/components/charts/sparkline";
+import { useLens } from "@/components/glass/use-refraction";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { deltaTone, formatDelta, formatMetric } from "@/lib/format";
@@ -33,9 +34,14 @@ export function DeltaPill({ delta, goodDirection, className }: { delta: number |
 export function KpiCard({ kpi, currency, index = 0 }: { kpi: Kpi; currency: string; index?: number }) {
   const tone = deltaTone(kpi.delta_pct, kpi.good_direction);
   const color = tone === "bad" ? "var(--critical)" : "var(--brand)";
+  // Agentic glass tile: lit by the pointer, and on hover its rim bends the stars behind it.
+  const lens = useLens<HTMLDivElement>(undefined, { strength: 10, blur: 2 });
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.04, duration: 0.3 }}>
-      <Card className="group relative gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md">
+    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 5) * 0.03, duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
+      <Card
+        ref={lens}
+        className="group glass-specular glass-refract-hover relative gap-0 overflow-hidden py-0 transition-shadow hover:shadow-md [--glass-fill-data:oklch(0.14_0.01_275/62%)]"
+      >
         <div className="px-4 pt-4">
           <div className="text-muted-foreground flex items-center justify-between text-xs font-medium">
             <span>{kpi.label}</span>

@@ -43,7 +43,7 @@ export function AlertCard({ alert: a, showClient, index }: { alert: Alert; showC
 
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.035, duration: 0.25 }}>
-      <Card className={cn("gap-0 py-0", a.expected && "bg-card/60")} aria-labelledby={`alert-${a.id}-title`}>
+      <Card className={cn("glass-specular relative gap-0 py-0", a.expected && "bg-card/60")} aria-labelledby={`alert-${a.id}-title`}>
         <div className="relative flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="absolute inset-y-0 left-0 w-0.5" style={{ background: SEVERITY[a.severity]?.color }} aria-hidden />
           <SeverityBadge severity={a.severity} />

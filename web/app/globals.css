@@ -119,6 +119,27 @@
   --sidebar-accent-foreground: oklch(0.21 0.01 270);
   --sidebar-border: oklch(0.91 0.006 270);
   --sidebar-ring: var(--brand);
+
+  /* ---- glass + motion tokens (docs/DESIGN.md) ---- */
+  --space: var(--background);
+  --glass-fill: oklch(1 0 0 / 62%);
+  --glass-fill-strong: oklch(1 0 0 / 92%);
+  --glass-float: oklch(1 0 0 / 78%);
+  --glass-rim: oklch(0.2 0.01 270 / 9%);
+  --glass-highlight: oklch(1 0 0 / 90%);
+  --glass-spec: 0.5;
+  --glass-shadow: 0 1px 1px oklch(0.2 0.02 270 / 4%), 0 8px 24px -10px oklch(0.2 0.02 270 / 14%);
+  --glass-shadow-float: 0 1px 2px oklch(0.2 0.02 270 / 6%), 0 18px 48px -12px oklch(0.2 0.02 270 / 22%);
+  --glass-frost: blur(16px) saturate(160%);
+
+  /* Springs sampled into linear() (scripted from omega/zeta, see DESIGN.md). CSS transitions
+     retarget from where they are, so these stay interruptible. */
+  --ease-snap: linear(0, 0.043, 0.139, 0.256, 0.374, 0.484, 0.582, 0.665, 0.734, 0.791, 0.836, 0.873, 0.902, 0.924, 0.942, 0.956, 0.966, 0.974, 0.981, 0.985, 0.989, 0.992, 0.994, 0.995, 1);
+  --ease-glide: linear(0, 0.032, 0.106, 0.2, 0.301, 0.4, 0.491, 0.573, 0.645, 0.708, 0.76, 0.805, 0.841, 0.872, 0.897, 0.917, 0.934, 0.947, 0.958, 0.967, 0.973, 0.979, 0.983, 0.987, 0.99, 0.992, 0.994, 0.995, 1);
+  --ease-lens: linear(0, 0.026, 0.093, 0.19, 0.305, 0.427, 0.55, 0.666, 0.772, 0.865, 0.944, 1.007, 1.055, 1.09, 1.112, 1.123, 1.126, 1.122, 1.113, 1.101, 1.086, 1.07, 1.055, 1.04, 1.027, 1.016, 1.006, 0.998, 0.992, 0.988, 0.986, 0.984, 0.984, 0.985, 0.986, 0.988, 0.989, 0.991, 0.993, 0.995, 1);
+  --dur-snap: 230ms;
+  --dur-glide: 385ms;
+  --dur-lens: 395ms;
 }
 
 .dark {
@@ -166,6 +187,18 @@
   --sidebar-accent-foreground: oklch(0.96 0.004 270);
   --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: var(--brand);
+
+  --space: oklch(0.085 0.008 275);
+  --glass-fill: oklch(1 0 0 / 3.5%);
+  --glass-fill-strong: oklch(0.155 0.01 275 / 90%);
+  --glass-float: oklch(0.17 0.012 275 / 72%);
+  --glass-rim: oklch(1 0 0 / 9%);
+  --glass-highlight: oklch(1 0 0 / 11%);
+  --glass-spec: 0.11;
+  --glass-shadow: 0 1px 1px oklch(0 0 0 / 40%), 0 10px 28px -10px oklch(0 0 0 / 70%);
+  --glass-shadow-float: 0 1px 2px oklch(0 0 0 / 50%), 0 24px 64px -16px oklch(0 0 0 / 80%);
+  --glass-frost: blur(18px) saturate(150%);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -176,12 +209,122 @@
     @apply bg-background text-foreground;
     font-feature-settings: "cv11", "ss01";
   }
+  html.dark {
+    background: var(--space);
+  }
+  html.dark body {
+    background: transparent;
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* ---- glass materials (DESIGN.md) ----
+   Declared with @utility so they take variants (dark:, md:, hover:). */
+
+/* Rim-lit glass for static chrome: translucent fill, hairline rim, inner top highlight, two-layer
+   shadow. No backdrop blur: over a near-black starfield it barely shows and it is the expensive
+   part. */
+@utility glass-chrome {
+  background: var(--glass-fill-chrome, var(--glass-fill));
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px var(--glass-rim),
+    var(--glass-shadow);
+}
+/* Data surfaces: near-opaque, so contrast never depends on what is behind. */
+@utility glass-data {
+  background: var(--glass-fill-data, var(--glass-fill-strong));
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px var(--glass-rim),
+    var(--glass-shadow);
+}
+/* Floating glass (menus, popovers, ⌘K, sticky bars): frosted everywhere; on Chromium,
+   useRefraction() sets --glass-refract to an SVG lens that bends the page at the rim. */
+@utility glass-float {
+  background: var(--glass-float);
+  -webkit-backdrop-filter: var(--glass-frost);
+  backdrop-filter: var(--glass-refract, var(--glass-frost));
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px var(--glass-rim),
+    var(--glass-shadow-float);
+}
+/* Specular sheen: a soft light at the pointer (--lx/--ly, written by GlassLight without a React
+   render), resting top-left. The element needs position: relative. */
+@utility glass-specular {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(320px circle at var(--lx, 18%) var(--ly, -10%), oklch(1 0 0 / var(--glass-spec)), transparent 62%);
+    opacity: var(--lit, 0.55);
+    transition: opacity 160ms ease-out;
+  }
+  &:hover::before {
+    --lit: 1;
+  }
+}
+/* KPI tiles bend at the rim on hover (Chromium, fine pointer): one tile at a time. */
+@utility glass-refract-hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: var(--glass-refract, none);
+    }
+  }
+}
+/* "Agentic" rim: a light travels the border only while an agent task runs. */
+@utility glass-working {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(from var(--rim-angle), transparent 0 72%, color-mix(in oklch, var(--brand) 85%, white) 88%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: rim-travel 2.4s linear infinite;
+  }
+}
+/* Press: an immediate small give, released on a spring. */
+@utility press {
+  transition: transform var(--dur-snap) var(--ease-snap);
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.97);
+    transition-duration: 60ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes rim-travel {
+  to {
+    --rim-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="glass-working"]::after {
+    animation: none;
+    background: color-mix(in oklch, var(--brand) 55%, transparent);
+  }
+  [class*="press"]:active {
+    transform: none !important;
   }
 }
 
@@ -207,10 +350,43 @@
     background-clip: text;
     color: transparent;
   }
+  /* Over the starfield the sky is the atmosphere: the glow drops to a faint haze, the grid goes,
+     and gradient type settles to a single cool tint instead of a two-hue sweep. */
+  .dark .brand-glow {
+    background: radial-gradient(55% 45% at 50% 0%, color-mix(in oklch, var(--brand) 11%, transparent), transparent 70%);
+  }
+  .dark .grid-bg {
+    background-image: none;
+  }
+  .dark .text-gradient-brand {
+    background: linear-gradient(180deg, var(--foreground) 30%, color-mix(in oklch, var(--brand) 38%, var(--foreground)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
 }
 
 @media print {
-  .no-print {
+  .no-print,
+  .starfield {
+    display: none !important;
+  }
+  /* Print stays plain: no glass, blur or shadows. */
+  html,
+  html.dark,
+  html.dark body {
+    background: white !important;
+  }
+  [class*="glass-chrome"],
+  [class*="glass-data"],
+  [class*="glass-float"] {
+    background: white !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid #ddd;
+  }
+  [class*="glass-specular"]::before,
+  [class*="glass-working"]::after {
     display: none !important;
   }
 }

@@ -136,7 +136,7 @@ function CopilotThread({
         )}
       </div>
 
-      <div className="from-background via-background sticky bottom-0 z-10 bg-gradient-to-t from-60% to-transparent pt-6 pb-3 md:pb-4">
+      <div className="from-background via-background dark:from-[oklch(0.095_0.008_275)] dark:via-[oklch(0.095_0.008_275/85%)] sticky bottom-0 z-10 bg-gradient-to-t from-60% to-transparent pt-6 pb-3 md:pb-4">
         <Composer
           onSubmit={(qq) => send(qq)}
           onStop={stop}

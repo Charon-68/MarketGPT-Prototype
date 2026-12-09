@@ -138,7 +138,7 @@ export function Topbar({ title }: { title?: string }) {
   const { data: clients } = useClients();
   const c = clients?.find((x) => x.client_id === client);
   return (
-    <header className="bg-background/80 sticky top-0 z-20 flex h-14 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden border-b px-2 backdrop-blur-md sm:gap-2 sm:px-3 md:rounded-t-xl">
+    <header className="bg-background/80 dark:bg-[color-mix(in_oklch,var(--space)_62%,transparent)] sticky top-0 z-20 flex h-14 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden border-b px-2 backdrop-blur-md sm:gap-2 sm:px-3 md:rounded-t-xl">
       <SidebarTrigger />
       <Separator orientation="vertical" className="mx-1 hidden h-5 sm:block" />
       <ClientSwitcher />

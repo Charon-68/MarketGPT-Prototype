@@ -25,7 +25,7 @@ function Command({
     <CommandPrimitive
       data-slot="command"
       className={cn(
-        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
+        "flex size-full flex-col overflow-hidden rounded-xl! bg-transparent p-1 text-popover-foreground",
         className
       )}
       {...props}
@@ -54,12 +54,15 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          "glass-specular top-1/3 translate-y-0 overflow-hidden rounded-2xl! p-0 duration-75 data-open:zoom-in-100 data-closed:zoom-out-100",
           className
         )}
         showCloseButton={showCloseButton}
       >
-        {children}
+        {/* cmdk's items and input read their store from this root; without it, opening throws. */}
+        <Command className="**:data-[slot=command-input-wrapper]:h-auto **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground">
+          {children}
+        </Command>
       </DialogContent>
     </Dialog>
   )

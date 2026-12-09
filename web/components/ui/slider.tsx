@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Slider as SliderPrimitive } from "radix-ui"
+import { useLens } from "@/components/glass/use-refraction"
 
 function Slider({
   className,
@@ -45,14 +46,19 @@ function Slider({
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
-        <SliderPrimitive.Thumb
-          data-slot="slider-thumb"
+        <SliderThumb
           key={index}
-          className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
+          className="relative block size-4 shrink-0 rounded-full border border-white/70 bg-white/90 shadow-[0_1px_3px_oklch(0_0_0/35%),inset_0_1px_0_white] ring-ring/50 transition-[scale,box-shadow,background-color] duration-(--dur-lens) ease-(--ease-lens) select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:scale-[1.45] active:bg-white/25 active:[backdrop-filter:var(--glass-refract,blur(2px))] motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>
   )
+}
+
+/** A clear glass thumb; while held it swells into a lens that bends the track (Chromium). */
+function SliderThumb({ ref, ...props }: React.ComponentProps<typeof SliderPrimitive.Thumb>) {
+  const lens = useLens<HTMLSpanElement>(ref, { bevel: 7, strength: 5, blur: 0 })
+  return <SliderPrimitive.Thumb data-slot="slider-thumb" {...props} ref={lens} />
 }
 
 export { Slider }
