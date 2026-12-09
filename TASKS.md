@@ -1,0 +1,94 @@
+# TASKS: build board
+
+## Status (keep this block current; it is the hand-off point)
+- **Current layer:** L0 Scaffold
+- **Last completed task:** T0.2 (API skeleton, `uv run pytest` green)
+- **Next task:** T0.3 (web skeleton)
+- **Branch:** `chore/scaffold`
+- **Blockers / waiting on user:** Anthropic API key in `api/.env` (needed from T3.1); private GitHub repo + Vercel/Render accounts (needed for T0.5)
+- **Last updated:** 2026-12-09 (session 1)
+
+How to work: take the next unchecked task, mark it `[~]` while working and `[x]` when its acceptance criteria pass, append to BUILD_LOG.md, then commit. When a layer's checkpoint passes, merge its branch into `main` with `--no-ff`, deploy, and update the Status block.
+
+## Target repo layout
+```
+MarketGPT/
+  CLAUDE.md  TASKS.md  BUILD_LOG.md  PLAN.md  README.md  ROADMAP.md  Makefile  .gitignore
+  docs/ DECISIONS.md DATA_SPEC.md AI_SPEC.md DATA_DICTIONARY.md ARCHITECTURE.md
+  data/ raw/{meta,google,tiktok}/  ground_truth/  samples/ (demo upload CSVs)  warehouse.duckdb (gitignored; built)
+  api/  pyproject.toml  Dockerfile  .env.example
+    app/ main.py  config.py  db.py
+         pipeline/ generate.py  normalize/{meta,google,tiktok}.py  fx.py  load.py  dq.py  mapping.py  build.py
+         metrics/ metrics.yml  semantic.py (query compiler)  sql_guard.py
+         routers/ overview.py  dq.py  upload.py  copilot.py  anomalies.py  report.py  advisor.py  evals.py  portal.py
+         ai/ llm.py  copilot.py  tools.py  verifier.py  anomalies.py  report.py  advisor.py  demo_cache/
+         prompts/ copilot/v1.md … active.yml CHANGELOG.md
+    evals/ golden.yaml  run.py  anomaly_eval.py  advisor_eval.py  results/
+    tests/
+  web/  (Next.js app)
+    app/ (marketing)/page.tsx  (app)/workspace/…  portal/[token]/  report/[client]/print/
+    components/ ui/ (shadcn)  charts/  kpi/  copilot/  brand/
+    lib/ api.ts  brand.ts  format.ts  whatif.ts
+    public/snapshots/
+```
+
+---
+
+## L0: Scaffold (branch `chore/scaffold`) · target 45 min
+- [x] **T0.1** Context files: CLAUDE.md, TASKS.md, docs/DECISIONS.md, DATA_SPEC.md, AI_SPEC.md, BUILD_LOG.md, .gitignore, git init.
+- [x] **T0.2** API skeleton: `uv init` in `api/`; deps (fastapi, uvicorn[standard], pydantic, duckdb, pandas, numpy, scipy, sqlglot, rapidfuzz, pyyaml, anthropic, python-dotenv, slowapi; dev: pytest, ruff, httpx). `app/main.py` with `/health` and CORS for localhost:3000 + the Vercel domain via env. Accept: `uv run uvicorn app.main:app` → `/health` returns 200; `uv run pytest` passes (1 smoke test).
+- [ ] **T0.3** Web skeleton: `pnpm create next-app web` (TS, Tailwind, App Router, src-less, eslint), `shadcn init`, add button, card, badge, tabs, table, dialog, dropdown-menu, select, slider, skeleton, tooltip, sheet, command, sonner, chart, input, label, separator, scroll-area, avatar, popover, switch. Add next-themes (dark/light), Inter + Geist Mono. Placeholder home page. Accept: `pnpm dev` renders; `pnpm build` passes.
+- [ ] **T0.4** Root `Makefile`: `data`, `api`, `web`, `test`, `eval`, `dev` (runs api + web together). `api/Dockerfile` (python:3.12-slim, uv sync, runs `python -m app.pipeline.build` at build time, then uvicorn on `$PORT`). `.env.example`s.
+- [ ] **T0.5** Deploy hello-world (**needs user**: private GitHub repo, Vercel + Render connected). Web → Vercel (root dir `web`, env `NEXT_PUBLIC_API_URL`). API → Render (Docker, root `api`, env `ANTHROPIC_API_KEY`, `DEMO_MODE=1`, `ALLOWED_ORIGINS`). Accept: both URLs live and the web page calls API `/health`.
+
+## L1: Data foundation (branch `feat/data-foundation`) · target 3.5 h
+- [ ] **T1.1** `pipeline/generate.py`: clients, campaigns, curves, budgets, FX, orders, anomalies per DATA_SPEC §1–3; writes ground truth.
+- [ ] **T1.2** Raw writers in native platform formats + all 9 mess cases (DATA_SPEC §4). Also write 2 demo upload files to `data/samples/` (a raw TikTok UI-style CSV and an "unknown agency CSV" with odd headers).
+- [ ] **T1.3** Normalizers meta/google/tiktok → common schema (DATA_SPEC §5), with dedupe, FX, lineage, `dq_flags`. pytest per mess case.
+- [ ] **T1.4** `load.py` + `build.py`: DuckDB tables (fct_ad_daily, dim_*, fct_orders). `make data` is idempotent.
+- [ ] **T1.5** `dq.py`: all checks in DATA_SPEC §7 → `dq_results`. Tests.
+- [ ] **T1.6** `metrics.yml` + `semantic.py` query compiler (metrics × dimensions × filters × date presets × compare_to). Ratio-of-sums tests. `sql_guard.py` + tests (reject DDL/DML, multiple statements, non-allowlisted tables; enforce client filter + LIMIT).
+- [ ] **T1.7** `mapping.py` (fingerprint + fuzzy; LLM fallback stubbed until L3) + tests with both sample files.
+- [ ] **T1.8** API endpoints: `GET /api/clients`, `/api/overview?client&start&end&platforms` (KPIs + deltas + sparklines), `/api/timeseries`, `/api/platforms`, `/api/campaigns` (leaderboard), `/api/pacing`, `/api/dq`, `/api/reconciliation`, `POST /api/upload` (detect + mapping proposal) + `POST /api/upload/confirm`.
+- [ ] **T1.9** `docs/DATA_DICTIONARY.md` (generated column list + hand notes on each platform quirk).
+- [ ] **T1.10** Minimal web page: client select + KPI cards + DQ table hitting the real API. Deploy.
+- [ ] ✅ **Checkpoint 1:** deployed; `make test` green; DQ panel shows the injected issues. Merge → main.
+
+## L2: Product UI (branch `feat/product-ui`) · target 3.5 h
+- [ ] **T2.1** App shell: sidebar nav (Overview, Copilot, Alerts, Reports, Advisor, Data Quality, Upload, Evals, Settings), top bar with client switcher + date range + platform filter (nuqs URL state), theme toggle, ⌘K palette.
+- [ ] **T2.2** Overview: KPI cards (value, delta coloured by good_direction, sparkline), spend/revenue/ROAS trend (dual axis), platform comparison bars, campaign leaderboard (sortable, inline bars), pacing card. Skeletons + empty + error states.
+- [ ] **T2.3** Data Quality page: checks table with severity badges, expandable details, reconciliation chart (claimed vs actual orders), lineage counts.
+- [ ] **T2.4** White-label: Settings → Brand (agency name, logo upload, primary/accent pickers, radius, font) + 3 presets ("MarketGPT", "Acme Growth Co", "Saffron Digital"). CSS-variable application, persisted in localStorage. Charts use the variables.
+- [ ] **T2.5** Client portal `/portal/[token]` (HMAC token from `GET /api/portal-token?client=`) showing simplified KPIs, trend and the latest report summary. Read-only, agency-branded.
+- [ ] **T2.6** Upload page: dropzone → detected platform + mapping table (editable selects, confidence chips) → confirm → DQ results + preview of normalized rows + "view in overview" (session data).
+- [ ] **T2.7** Landing page `/`: hero, problem, 3 pillars, product screenshots, CTA "Open demo workspace", footer disclaimer.
+- [ ] **T2.8** Static snapshot fallback (`web/public/snapshots`, generated by a script from the API) + polish pass (motion, responsive check at 375/768/1440). Deploy.
+- [ ] ✅ **Checkpoint 2:** a polished white-label product demo with no AI. Merge → main.
+
+## L3: AI layer (branch `feat/ai-layer`) · target 4 h · needs ANTHROPIC_API_KEY
+- [ ] **T3.1** `llm.py` wrapper (AI_SPEC §1) + telemetry + rate limit + demo cache + replay flag.
+- [ ] **T3.2** Copilot tools + loop + structured final answer + fact rendering + SSE endpoint `POST /api/copilot`.
+- [ ] **T3.3** Copilot UI: chat panel, streaming, collapsible SQL, result table, auto chart, verification badge placeholder, follow-up chips, suggested starter questions.
+- [ ] **T3.4** Anomaly engine + explanations + `/api/anomalies` + Alerts feed UI (severity, sparkline, "Ask copilot").
+- [ ] **T3.5** Weekly report generation + `/api/report` + report page with fact chips + print route.
+- [ ] **T3.6** Advisor fitting + recommendations + `/api/advisor` + Advisor page with what-if sliders (client-side curves).
+- [ ] **T3.7** Record demo cache for the scripted questions (PLAN.md §2.7). Deploy.
+- [ ] ✅ **Checkpoint 3.** Merge → main.
+
+## L4: Trust & evals (branch `feat/trust-evals`) · target 2 h
+- [ ] **T4.1** Verifier (binding + extraction) wired into copilot/report/anomalies + exhaustive tests.
+- [ ] **T4.2** `golden.yaml` (~40 cases) + `run.py` + anomaly/advisor evals; run; commit results.
+- [ ] **T4.3** Evals page (overall score, per-category, failures, history by prompt version).
+- [ ] **T4.4** Fix the top failures via a prompt v2; re-run; CHANGELOG with the delta. Prompt library page.
+- [ ] **T4.5** AI ops telemetry panel. Deploy.
+- [ ] ✅ **Checkpoint 4.** Merge → main.
+
+## L5: Polish & proof (branch `docs/polish`) · target 1.5 h
+- [ ] **T5.1** README (pitch, live URL, GIF, screenshots, mermaid architecture, one-command setup, design-decision highlights, "AI-assisted build" note, disclaimer).
+- [ ] **T5.2** ROADMAP.md, ARCHITECTURE.md; finalise BUILD_LOG.
+- [ ] **T5.3** Screenshots + demo GIF (Playwright or manual). Rehearse the demo against the live URL; tag `v1.0`.
+- [ ] ✅ **Checkpoint 5.**
+
+## Cut order if behind (drop from the top)
+LLM judge → font picker/extra presets → landing (hero only) → prompt library UI → telemetry panel → what-if → LLM column-map fallback → ⌘K → client portal → anomaly LLM text.
+**Never cut:** data → normalization → metrics with tests, the DQ panel, the copilot with SQL + verification, a small eval set with its score shown, white-label, README + BUILD_LOG, the live URL, demo mode.

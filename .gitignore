@@ -1,0 +1,29 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.vercel
+
+# data (rebuilt by `make data`)
+data/warehouse.duckdb
+data/warehouse.duckdb.wal
+data/cache/
+# note: data/raw/ IS committed (small, and reviewers should see the messy native formats)
+
+# os / editors
+.DS_Store
+.idea/
+.vscode/
