@@ -283,10 +283,12 @@ def _slug(v: Any) -> str:
     return s[:40] or "x"
 
 
-def run_query(con, q: MetricQuery, fact_prefix: str = "", max_facts: int = 120) -> dict[str, Any]:
+def run_query(con, q: MetricQuery, fact_prefix: str = "", max_facts: int = 480) -> dict[str, Any]:
     """Compile, execute and package a query with facts.
 
     Returns {sql, columns, rows, resolved_date_range, compare_range, facts, notes}.
+    Facts are cut at whole rows, never mid-row, and a cut is announced in notes: a row
+    with no fact ids must not be cited (the verifier would flag a guessed id).
     """
     cq = compile_query(q)
     cur = con.execute(cq.sql)
@@ -297,15 +299,20 @@ def run_query(con, q: MetricQuery, fact_prefix: str = "", max_facts: int = 120) 
     facts: list[dict[str, Any]] = []
     prefix = f"{fact_prefix}." if fact_prefix else ""
     range_label = f"{cq.start.isoformat()}..{cq.end.isoformat()}"
-    for row in rows:
+    per_row = max(1, len(q.metrics) * (3 if cq.compare else 1))
+    fact_rows = min(len(rows), max(1, max_facts // per_row))
+    notes = list(cq.notes)
+    if fact_rows < len(rows):
+        notes.append(f"Facts cover only the first {fact_rows} of {len(rows)} rows. Rows after that have no fact "
+                     "ids, so do not cite their numbers; re-query with fewer metrics, a narrower filter or a "
+                     "different order_by to cite them.")
+    for row in rows[:fact_rows]:
         rec = dict(zip(columns, row))
         key_parts = [f"{d}={_slug(rec[d])}" for d in q.dimensions]
         key = ("." + ".".join(key_parts)) if key_parts else ""
         dim_label = ", ".join(f"{d}: {rec[d]}" for d in q.dimensions)
         for m in q.metrics:
             mdef = cat.metrics[m]
-            if len(facts) >= max_facts:
-                break
             val = rec.get(m)
             facts.append({
                 "id": f"{prefix}{m}{key}",
@@ -341,7 +348,7 @@ def run_query(con, q: MetricQuery, fact_prefix: str = "", max_facts: int = 120) 
             {"start": cq.compare[0].isoformat(), "end": cq.compare[1].isoformat()} if cq.compare else None
         ),
         "facts": facts,
-        "notes": cq.notes,
+        "notes": notes,
     }
 
 

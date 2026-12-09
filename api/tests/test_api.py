@@ -36,10 +36,21 @@ def test_overview_kpis_have_facts():
     assert spend["value"] > 0 and spend["previous"] > 0
 
 
-def test_report_template_fallback_is_verified():
+def test_report_template_fallback_is_verified(monkeypatch, tmp_path):
+    from app.ai import report
+
+    monkeypatch.setattr(report, "CACHE", tmp_path / "reports.json")  # no recorded AI reports, no key
     r = client.get("/api/report?client=kora").json()
-    assert r["mode"] in ("template", "llm") and r["headline"] and r["highlights"]
+    assert r["mode"] == "template" and r["headline"] and r["highlights"]
     assert r["verification"]["status"] in ("verified", "no_numbers")
+
+
+def test_recorded_ai_reports_verify():
+    """Every committed AI report must pass the verifier (empty until recorded)."""
+    from app.ai import report
+
+    for key, r in report._load_cache().items():
+        assert r["mode"] == "ai" and r["verification"]["status"] in ("verified", "no_numbers"), key
 
 
 def test_portal_token_roundtrip_and_tamper():
