@@ -5,7 +5,7 @@
 
 **Copilot:** `POST /api/copilot` (server-sent events)
 1. In demo mode, a recorded answer for this question and prompt version is replayed with the same event sequence (ADR-021).
-2. Otherwise a manual tool loop runs on Claude Opus 5.5:
+2. Otherwise a manual tool loop runs on Gemini 3.6 Flash (Claude Opus 5.5 with `LLM_PROVIDER=anthropic`; ADR-024):
    - adaptive thinking at effort low; strict tools with `tool_choice: auto`; at most 6 steps;
    - tools: `query_metrics` (semantic layer), `run_sql` (sqlglot guard: SELECT-only allowlist, LIMIT ≤ 1000, 5s timeout, client scope enforced by rewriting every table reference to a filtered subquery), `get_anomalies`, `get_pacing`, `get_budget_advice`;
    - each tool result registers *facts* with stable ids.
@@ -15,7 +15,7 @@
    - (b) extracts every numeral left in the prose and matches it against tool results, within rounding tolerance.
    Result: `verified`, `flagged` (with the unmatched numbers) or `no_numbers`.
 
-**Report:** a fact pack (KPIs, platform split, top movers, alerts, pacing) goes to Claude at effort medium with a structured schema. Each section is rendered and verified. Without an API key, a deterministic template builds the same sections from the same facts.
+**Report:** a fact pack (KPIs, platform split, top movers, alerts, pacing) goes to the LLM at effort medium with a structured schema. Each section is rendered and verified. Without an API key, a deterministic template builds the same sections from the same facts.
 
 ## Deterministic engines (the LLM only explains them)
 - **Anomalies:** per client × platform × metric (spend, CPM, CTR, conversions, CPA, ROAS). Robust z against a weekday-adjusted 28-day trailing median/MAD; a sustained-shift detector; materiality floors; a Poisson gate on conversion metrics; a promotions calendar; linking to ingestion rejects. Each alert includes a driver decomposition (CPA → CPC × 1/CVR, and so on) and money at stake.

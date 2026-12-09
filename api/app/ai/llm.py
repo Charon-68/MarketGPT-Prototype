@@ -19,15 +19,34 @@ from typing import Any
 
 import anthropic
 
+from app.ai import gemini
 from app.config import settings
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
-# $ per million tokens (Opus 5.5): input, output, cache read, cache write (1.25x input)
-PRICES = {"claude-opus-5-5": (4.0, 20.0, 0.20, 5.0), "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125)}
+# $ per million tokens: input, output, cache read, cache write. Claude: write = 1.25x input.
+# Gemini: paid Standard tier from aistudio.google.com/docs/pricing (read 2026-12-10; Flash prices
+# double on 2027-01-01). Free-tier keys are billed $0, so for them this is what it *would* cost.
+# Matched exactly, then by prefix; an unknown model is logged at $0 rather than a guess.
+PRICES = {
+    "claude-opus-5-5": (4.0, 20.0, 0.20, 5.0),
+    "claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125),
+    "gemini-3.8-flash": (0.75, 3.75, 0.075, 0.75),
+    "gemini-3.6-flash": (0.75, 3.75, 0.075, 0.75),
+    "gemini-3.5-flash-lite": (0.30, 2.50, 0.03, 0.30),
+    "gemini-3.1-flash-lite": (0.25, 1.50, 0.025, 0.25),
+    "gemini-3.1-pro": (2.00, 12.00, 0.20, 2.00),
+    "gemini-4-hydrogen": (1.50, 7.50, 0.075, 1.50),
+    "gemini-4-neon": (3.00, 15.00, 0.15, 3.00),
+    "gemini-4-carbon": (4.00, 20.00, 0.20, 4.00),
+}
 
 
 class LLMUnavailable(RuntimeError):
     """No API key configured, or the daily cap is reached."""
+
+
+class QuotaExhausted(LLMUnavailable):
+    """The provider refused for quota (Gemini free tier: a few requests per minute, ~20 per day per model)."""
 
 
 class RateLimited(RuntimeError):
@@ -123,7 +142,7 @@ _client: anthropic.Anthropic | None = None
 
 
 def available() -> bool:
-    return bool(settings.anthropic_api_key)
+    return settings.provider is not None
 
 
 def client() -> anthropic.Anthropic:
@@ -136,7 +155,10 @@ def client() -> anthropic.Anthropic:
 
 
 def _cost(model: str, usage: Any) -> float:
-    pin, pout, pread, pwrite = PRICES.get(model, PRICES["claude-opus-5-5"])
+    prices = PRICES.get(model) or next((v for k, v in PRICES.items() if model.startswith(k)), None)
+    if prices is None:  # unknown model: report no cost rather than a made-up one
+        return 0.0
+    pin, pout, pread, pwrite = prices
     return (
         (getattr(usage, "input_tokens", 0) or 0) * pin
         + (getattr(usage, "output_tokens", 0) or 0) * pout
@@ -160,7 +182,13 @@ def create(
     """One Messages API call with caching, fallback and telemetry."""
     if telemetry.tokens_today >= settings.daily_token_cap:
         raise LLMUnavailable("daily token cap reached")
-    model = model or settings.llm_model
+    if settings.provider is None:
+        raise LLMUnavailable("no LLM API key is configured")
+    model = model or settings.active_model
+    if settings.provider == "gemini":
+        return _record(task, model, prompt_version, lambda: gemini.create(
+            system=system, messages=messages, effort=effort, tools=tools, output_schema=output_schema,
+            max_tokens=max_tokens, model=model))
     kwargs: dict[str, Any] = {
         "model": model,
         "max_tokens": max_tokens,
@@ -175,24 +203,33 @@ def create(
         kwargs["tools"] = tools
     if output_schema:
         kwargs["output_config"]["format"] = {"type": "json_schema", "schema": output_schema}
+    return _record(task, model, prompt_version, lambda: client().beta.messages.create(**kwargs))
+
+
+def _record(task: str, model: str, prompt_version: str, call: Any) -> Any:
+    """Run one provider call and log tokens, cost, latency and errors to telemetry."""
     t0 = time.perf_counter()
     try:
-        resp = client().beta.messages.create(**kwargs)
-    except anthropic.APIError as e:
+        resp = call()
+    except (anthropic.APIError, gemini.APIError, gemini.QuotaExceeded) as e:
         telemetry.add(CallRecord(
             ts=datetime.now(UTC).isoformat(), task=task, model=model, input_tokens=0, output_tokens=0,
             cache_read_tokens=0, cache_write_tokens=0, latency_ms=int((time.perf_counter() - t0) * 1000),
             cost_usd=0.0, stop_reason=None, prompt_version=prompt_version, ok=False, error=type(e).__name__,
         ))
+        if isinstance(e, gemini.QuotaExceeded):
+            raise QuotaExhausted(str(e)) from e
         raise
     u = resp.usage
-    fallback = any(getattr(i, "type", "") == "fallback_message" for i in (getattr(u, "iterations", None) or []))
+    served_by = resp.model or model
+    fallback = (any(getattr(i, "type", "") == "fallback_message" for i in (getattr(u, "iterations", None) or []))
+                or not served_by.startswith(model))
     telemetry.add(CallRecord(
-        ts=datetime.now(UTC).isoformat(), task=task, model=resp.model,
+        ts=datetime.now(UTC).isoformat(), task=task, model=served_by,
         input_tokens=u.input_tokens or 0, output_tokens=u.output_tokens or 0,
         cache_read_tokens=getattr(u, "cache_read_input_tokens", 0) or 0,
         cache_write_tokens=getattr(u, "cache_creation_input_tokens", 0) or 0,
-        latency_ms=int((time.perf_counter() - t0) * 1000), cost_usd=round(_cost(model, u), 6),
+        latency_ms=int((time.perf_counter() - t0) * 1000), cost_usd=round(_cost(served_by, u), 6),
         stop_reason=resp.stop_reason, prompt_version=prompt_version, fallback=fallback,
     ))
     return resp

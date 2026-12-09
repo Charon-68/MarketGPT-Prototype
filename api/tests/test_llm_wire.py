@@ -65,6 +65,7 @@ class FakeClaude:
 def fake(monkeypatch, tmp_path):
     claude = FakeClaude()
     monkeypatch.setattr(settings, "anthropic_api_key", "sk-test-not-real")
+    monkeypatch.setattr(settings, "llm_provider", "anthropic")
     monkeypatch.setattr(settings, "demo_mode", False)
     monkeypatch.setattr(llm, "_client", anthropic.Anthropic(
         api_key="sk-test-not-real", http_client=httpx2.Client(transport=httpx2.MockTransport(claude))))
@@ -118,3 +119,21 @@ def test_record_demo_writes_reports_and_explanations(fake, tmp_path):
 def test_record_demo_needs_a_key(monkeypatch):
     monkeypatch.setattr(settings, "anthropic_api_key", "")
     assert record_demo.main(["--only", "reports"]) == 2
+
+
+def test_recorder_waits_out_rate_limits(monkeypatch):
+    waits: list[float] = []
+    monkeypatch.setattr(record_demo.time, "sleep", waits.append)
+    calls = iter([RuntimeError("429 RESOURCE_EXHAUSTED ... Please retry in 16.98s."), "ok"])
+
+    def flaky():
+        v = next(calls)
+        if isinstance(v, Exception):
+            raise v
+        return v
+
+    assert record_demo._quota_retry(flaky, "q") == "ok" and waits == [pytest.approx(18.98)]
+    with pytest.raises(ValueError):  # anything that isn't a rate limit is not retried
+        record_demo._quota_retry(lambda: (_ for _ in ()).throw(ValueError("boom")), "q")
+    with pytest.raises(RuntimeError):  # a daily quota won't clear by waiting
+        record_demo._quota_retry(lambda: (_ for _ in ()).throw(RuntimeError("429 quota PerDay")), "q")

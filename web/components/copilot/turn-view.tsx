@@ -131,7 +131,8 @@ function Answer({ a, elapsedMs, onAsk, isLast }: { a: CopilotAnswer; elapsedMs?:
 
 function TurnError({ turn, recorded, onAsk }: { turn: Turn; recorded: string[]; onAsk: (q: string, live?: boolean) => void }) {
   const e = turn.error!;
-  if (e.code === "llm_unavailable") {
+  if (e.code === "llm_unavailable" || e.code === "llm_quota") {
+    const quota = e.code === "llm_quota";
     return (
       <div className="bg-card/60 rounded-xl border p-4">
         <div className="flex items-start gap-3">
@@ -139,9 +140,11 @@ function TurnError({ turn, recorded, onAsk }: { turn: Turn; recorded: string[]; 
             <KeyRound className="size-4" />
           </span>
           <div className="min-w-0 space-y-1">
-            <div className="text-sm font-medium">Live AI needs an API key</div>
+            <div className="text-sm font-medium">{quota ? "Live AI is at its usage limit" : "Live AI needs an API key"}</div>
             <p className="text-muted-foreground text-sm leading-relaxed">
-              This deployment has no Anthropic key configured, so new questions can&apos;t be answered live.
+              {quota
+                ? "This demo runs on a free-tier LLM key, which allows only a few live questions per minute and per day. Try again later."
+                : "This deployment has no LLM API key configured, so new questions can't be answered live."}
               {recorded.length > 0
                 ? " Recorded answers are available for the starter questions:"
                 : " Recorded answers for the starter questions haven't been captured yet, so there is nothing to replay for this client."}

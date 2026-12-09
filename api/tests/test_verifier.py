@@ -88,3 +88,12 @@ def test_no_numbers():
 
 def test_ids_with_digits_not_numbers():
     assert extract_numerals("Anomaly A1 on campaign c12 in v2") == []
+
+
+def test_currency2_rounds_before_splitting():
+    """Regression (found by the verifier on a live Gemini answer): a CPA of 19.998 rendered as
+    "$19.00" because the whole part was truncated before the decimals rounded up."""
+    assert format_value(19.997944, "currency2", "USD") == "$20.00"
+    assert format_value(99999.999, "currency2", "INR") == "₹1,00,000.00"
+    assert format_value(-4.996, "currency2", "USD") == "-$5.00"
+    assert format_value(12.344, "currency2", "USD") == "$12.34"

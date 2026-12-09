@@ -107,3 +107,18 @@ def test_time_dimension_ignores_compare(con):
 def test_rejects_unknown_inputs(bad):
     with pytest.raises(ValueError):
         MetricQuery(**{"client_id": "lumen", **bad})
+
+
+def test_facts_are_cut_at_whole_rows_and_announced(con):
+    """Regression: a 120-fact cap once dropped the facts of the last (worst-ROAS) campaigns
+    mid-table with no notice, so the model guessed their fact ids and got flagged."""
+    q = MetricQuery(metrics=["spend", "roas"], dimensions=["platform"], client_id="lumen",
+                    date_range=DateRange(preset="last_7d"), compare_to="previous_period")
+    full = run_query(con, q)
+    assert len(full["rows"]) == 2 and len(full["facts"]) == 2 * 2 * 3
+    assert not any("Facts cover only" in n for n in full["notes"])
+
+    cut = run_query(con, q, max_facts=7)  # room for one whole row (6 facts), not a partial second
+    assert {f["id"].split(".")[1] for f in cut["facts"]} == {"platform=meta"}
+    assert len(cut["facts"]) == 6 and len(cut["rows"]) == 2
+    assert any("Facts cover only the first 1 of 2 rows" in n for n in cut["notes"])

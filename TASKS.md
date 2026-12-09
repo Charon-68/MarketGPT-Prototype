@@ -1,12 +1,12 @@
 # TASKS: build board
 
 ## Status (keep this block current; it is the hand-off point)
-- **Current layer:** L2 done and merged to `main`; L3/L4 code done and wire-tested against a mocked API, waiting on the key
-- **Last completed task:** session 3: `make record-demo` (records all demo AI output in one command), SDK wire-format tests, README screenshots (T5.3, part), 375px trend-header fix, reduced motion app-wide
-- **Next task:** with the key: `make record-demo` (T3.7), then `make eval` (T4.2), then prompt v2 (T4.4). Without it: deploy (T0.5), then re-run `web/scripts/screenshots.sh` against the live URL and record the demo GIF (T5.3)
-- **Branch:** `main` (next: `feat/ai-layer` for the recording)
-- **Blockers / waiting on user:** Anthropic API key in `api/.env` (live copilot + recording the demo cache); Vercel + Render connected to the private repo (T0.5 deploy)
-- **Last updated:** 2026-12-10 01:30 machine clock (session 3)
+- **Current layer:** L3/L4 live on Gemini (ADR-024); demo cache partly recorded
+- **Last completed task:** Gemini provider + first live run. 4/16 copilot answers and 2/4 reports recorded and verified. Fixed what the verifier caught (fact cut mid-table, currency rounding). Free-tier quota handling.
+- **Next task:** `cd api && uv run python -m app.ai.record_demo --missing-only` once the free-tier daily quota resets (or billing is on), commit `api/app/ai/demo_cache/`, then `make eval` (T4.2, needs ~100 calls, so it needs billing or several days), then prompt v2 (T4.4). Deploy (T0.5) is independent.
+- **Branch:** `main`
+- **Blockers / waiting on user:** Vercel + Render connected to the private repo (T0.5); `GEMINI_API_KEY` set in Render's Environment; optionally billing on the AI Studio key (free tier: 5 req/min, 20 req/day per model)
+- **Last updated:** 2026-12-10 ~02:45 machine clock (session 3)
 
 How to work: take the next unchecked task, mark it `[~]` while working and `[x]` when its acceptance criteria pass, append to BUILD_LOG.md, then commit. When a layer's checkpoint passes, merge its branch into `main` with `--no-ff`, deploy, and update the Status block.
 

@@ -38,9 +38,8 @@ def format_value(value: Any, fmt: str, ccy: str = "USD") -> str:
             return f"{'-' if v < 0 else ''}{sym}{group_digits(round(abs(v)), ccy)}"
         return f"{'-' if v < 0 else ''}{sym}{abs(v):.2f}"
     if fmt == "currency2":
-        whole = int(abs(v))
-        frac = f"{abs(v):.2f}".split(".")[1]
-        return f"{'-' if v < 0 else ''}{sym}{group_digits(whole, ccy)}.{frac}"
+        whole, frac = f"{abs(v):.2f}".split(".")  # round first: 19.998 -> "20.00", not "19" + ".00"
+        return f"{'-' if v < 0 else ''}{sym}{group_digits(int(whole), ccy)}.{frac}"
     if fmt == "int":
         return group_digits(round(v), ccy)
     if fmt == "number":

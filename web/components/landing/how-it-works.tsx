@@ -6,7 +6,7 @@ const STEPS = [
   { icon: FileInput, title: "Raw exports", body: "Meta, Google Ads and TikTok in their native formats, or any CSV", tags: ["actions[]", "cost_micros", "stat_time_day"] },
   { icon: Wand2, title: "Normalise + DQ", body: "Detect the source, map columns, fix types, time zones and FX, then run checks", tags: ["mapper", "DQ checks"] },
   { icon: Database, title: "Warehouse", body: "DuckDB fact tables and a semantic layer that compiles metrics to SQL", tags: ["metrics.yml", "ratios of sums"] },
-  { icon: Bot, title: "AI layer", body: "Claude picks what to ask; tools run the SQL. Copilot, alerts, report, advisor", tags: ["tool use", "fact ids"] },
+  { icon: Bot, title: "AI layer", body: "The LLM picks what to ask; tools run the SQL. Copilot, alerts, report, advisor", tags: ["tool use", "fact ids"] },
   { icon: ShieldCheck, title: "Verifier", body: "Every number in the prose re-extracted and matched to a query result", tags: ["±0.5%", "✓ / ⚠"] },
   { icon: LayoutDashboard, title: "Delivered", body: "Agency workspace, client portal and a printable weekly report", tags: ["white-label"] },
 ];
