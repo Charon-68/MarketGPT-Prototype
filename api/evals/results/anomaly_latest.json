@@ -1,0 +1,92 @@
+{
+  "timestamp": "2026-12-09T19:01:59+00:00",
+  "alerts": 15,
+  "labelled": 6,
+  "precision": 0.733,
+  "recall": 1.0,
+  "f1": 0.846,
+  "per_anomaly": [
+    {
+      "id": "A1",
+      "type": "cpa_spike_pixel_break",
+      "client_id": "lumen",
+      "platform": "meta",
+      "window": "2026-11-30..2026-12-03",
+      "detected": true,
+      "alerts": [
+        "cpa 2026-11-29..2026-12-04 z=9.2",
+        "roas 2026-11-29..2026-12-03 z=-4.64"
+      ]
+    },
+    {
+      "id": "A2",
+      "type": "spend_spike_budget_cap_removed",
+      "client_id": "northwind",
+      "platform": "google",
+      "window": "2026-10-14..2026-10-15",
+      "detected": true,
+      "alerts": [
+        "spend 2026-10-13..2026-10-17 z=46.58",
+        "conversions 2026-10-11..2026-10-15 z=3.27"
+      ]
+    },
+    {
+      "id": "A3",
+      "type": "ctr_decay_creative_fatigue",
+      "client_id": "kora",
+      "platform": "tiktok",
+      "window": "2026-11-18..2026-11-24",
+      "detected": true,
+      "alerts": [
+        "ctr 2026-11-18..2026-11-25 z=-8.89",
+        "cpa 2026-11-20..2026-11-24 z=6.65"
+      ]
+    },
+    {
+      "id": "A4",
+      "type": "conversions_zero_tracking_outage",
+      "client_id": "chaipoint",
+      "platform": "google",
+      "window": "2026-11-05..2026-11-05",
+      "detected": true,
+      "alerts": [
+        "roas 2026-11-05..2026-11-05 z=-12.38"
+      ]
+    },
+    {
+      "id": "A5",
+      "type": "cpm_spike_auction_pressure",
+      "client_id": "kora",
+      "platform": "meta",
+      "window": "2026-10-02..2026-10-03",
+      "detected": true,
+      "alerts": [
+        "cpm 2026-10-02..2026-10-03 z=18.09",
+        "cpa 2026-10-02..2026-10-03 z=14.73"
+      ]
+    },
+    {
+      "id": "A6",
+      "type": "roas_lift_new_pmax_creative",
+      "client_id": "lumen",
+      "platform": "google",
+      "window": "2026-11-20..2026-11-26",
+      "detected": true,
+      "alerts": [
+        "roas 2026-11-18..2026-11-26 z=4.16",
+        "cpa 2026-11-20..2026-11-26 z=-3.38"
+      ]
+    }
+  ],
+  "unmatched_alerts": [
+    "chaipoint/google roas 2026-11-16..2026-11-20 z=5.01",
+    "kora/tiktok conversions 2026-10-30..2026-11-04 z=4.85",
+    "kora/google cpa 2026-10-27..2026-10-31 z=2.9",
+    "northwind/meta ctr 2026-09-25..2026-09-25 z=5.06"
+  ],
+  "explained_by_data_quality": [
+    "northwind/google cpm 2026-10-01",
+    "northwind/google ctr 2026-10-01"
+  ],
+  "note": "Unmatched alerts are not necessarily wrong: Poisson noise can produce real-looking shifts. Labelled truth only covers injected anomalies."
+}
