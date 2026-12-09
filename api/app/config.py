@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     llm_model: str = "claude-opus-5-5"
     demo_mode: bool = True
+    record_demo: bool = False
     allowed_origins: str = "http://localhost:3000"
     portal_secret: str = "dev-only-change-me"
     warehouse_path: Path = DATA_DIR / "warehouse.duckdb"

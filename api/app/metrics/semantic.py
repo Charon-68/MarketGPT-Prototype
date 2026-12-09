@@ -126,7 +126,7 @@ class DateRange(BaseModel):
 
 
 class MetricQuery(BaseModel):
-    metrics: list[str] = Field(min_length=1, max_length=8)
+    metrics: list[str] = Field(min_length=1, max_length=12)
     dimensions: list[str] = Field(default_factory=list, max_length=3)
     client_id: str
     platforms: list[str] | None = None
