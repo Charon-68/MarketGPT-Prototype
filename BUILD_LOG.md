@@ -33,3 +33,8 @@ Format: `## YYYY-MM-DD HH:MM (local): <task id> <title>`, then **Built**, **Brok
 - `shadcn add` made 10 components import `cn` from an npm package called `cn`. I removed it, suspecting a typo-squat, then checked the package's repository: it is shadcn's own (`shadcn-ui/cn`). Reinstalled it; components import via `@/lib/utils`.
 - `shadcn init` ignores `-y` for the style preset and prompts interactively. Passing `-p nova` fixed it.
 **Decided:** ADR-019 (Next 16) and ADR-020 (no dual-axis charts; fixed CVD-safe platform colours). Dark theme is the default.
+
+## 2026-12-10 00:35: T0.4 Makefile, Dockerfile, env examples
+**Built:** root `Makefile` (`install data api web dev test lint eval snapshots build-web clean`, self-documenting `make help`). `api/Dockerfile` (python:3.12-slim + uv 0.13.9, deps layer cached before code, the warehouse is built at image build time, uvicorn on `$PORT`). `render.yaml` Blueprint so Render setup is "pick the repo" instead of clicking through settings. `.dockerignore`, `api/.env.example`, `web/.env.example`.
+**Broke / surprises:** create-next-app's `web/.gitignore` ignores `.env*`, which would have swallowed `web/.env.example`. Added a negation. No local Docker, so the image is untested until Render builds it. I confirmed the pinned `ghcr.io/astral-sh/uv:0.13.9` tag exists via the registry API, so the lockfile format matches local uv.
+**Decided:** the Docker build context is the repo root, not `api/`, so the committed raw platform files in `data/` ship in the image. The pipeline is deterministic either way.

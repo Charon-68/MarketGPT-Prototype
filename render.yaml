@@ -1,0 +1,20 @@
+# Render Blueprint: one free Docker web service for the API.
+# In Render: New + > Blueprint > pick this private repo. Secrets are set in the dashboard.
+services:
+  - type: web
+    name: marketgpt-api
+    runtime: docker
+    plan: free
+    dockerContext: .
+    dockerfilePath: ./api/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: ALLOWED_ORIGINS
+        sync: false # e.g. https://marketgpt-prototype.vercel.app
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: PORTAL_SECRET
+        generateValue: true
