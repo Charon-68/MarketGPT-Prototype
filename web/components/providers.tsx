@@ -2,9 +2,10 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { BrandProvider } from "@/components/brand/brand-provider";
+import { onSnapshotMode, wakeApi } from "@/lib/api";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -17,6 +18,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }),
   );
+  useEffect(() => {
+    // Start waking the (possibly asleep) API as soon as any page loads; when it comes
+    // back after serving snapshots, replace snapshot data with live data.
+    void wakeApi();
+    let wasSnapshot = false;
+    return onSnapshotMode((v) => {
+      if (wasSnapshot && !v) void queryClient.invalidateQueries();
+      wasSnapshot = v;
+    });
+  }, [queryClient]);
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>

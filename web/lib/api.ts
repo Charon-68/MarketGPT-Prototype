@@ -47,13 +47,64 @@ async function fetchSnapshot<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/**
+ * A sleeping free-tier API doesn't refuse connections: it holds them for ~50s while it
+ * boots. So GETs time out after GET_TIMEOUT_MS and fall back to the snapshot, while one
+ * background /health ping wakes the API. When it answers, snapshot mode turns off and
+ * the providers refetch everything live.
+ */
+const GET_TIMEOUT_MS = 6000;
+let apiAwake = false;
+let waking: Promise<void> | null = null;
+
+export function wakeApi(): Promise<void> {
+  if (apiAwake) return Promise.resolve();
+  waking ??= fetch(`${API_URL}/health`, { cache: "no-store" })
+    .then((r) => {
+      if (r.ok) {
+        apiAwake = true;
+        setSnapshotMode(false);
+      }
+    })
+    .catch(() => {})
+    .finally(() => {
+      waking = null;
+    });
+  return waking;
+}
+
 export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
+  // While the API is known to be asleep, serve snapshots straight away (if this view has one).
+  if (usingSnapshots && !apiAwake) {
+    void wakeApi();
+    try {
+      return await fetchSnapshot<T>(path);
+    } catch {
+      /* no snapshot for this view: wait for the live API below */
+    }
+  }
+  const slowOk = path.includes("refresh="); // deliberate regeneration can take a while
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, { ...init, cache: "no-store" });
-  } catch {
-    return fetchSnapshot<T>(path);
+    res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      cache: "no-store",
+      signal: init?.signal ?? (slowOk ? undefined : AbortSignal.timeout(GET_TIMEOUT_MS)),
+    });
+  } catch (e) {
+    void wakeApi();
+    try {
+      return await fetchSnapshot<T>(path);
+    } catch {
+      if (e instanceof DOMException && e.name === "TimeoutError") {
+        // No snapshot: give the waking API one patient retry instead of failing.
+        await wakeApi();
+        return apiGet<T>(path, { ...init, signal: AbortSignal.timeout(60_000) });
+      }
+      throw e;
+    }
   }
+  apiAwake = true;
   if (res.status >= 500 || res.status === 0) {
     try {
       return await fetchSnapshot<T>(path);
