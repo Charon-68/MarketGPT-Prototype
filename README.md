@@ -2,6 +2,8 @@
 
 > **Concept build. Synthetic data. Not affiliated with YPoint Combinator.** Built in one day as an internship application project, with heavy AI assistance (Claude Code). [`BUILD_LOG.md`](BUILD_LOG.md) records what broke and what was decided, honestly.
 
+**Live demo:** https://market-gpt-prototype.vercel.app (API: https://marketgpt-api.onrender.com/health). The API runs on a free instance that sleeps after 15 minutes idle, so the first page may show cached snapshots for up to a minute while it wakes. Starter questions in the copilot replay recorded answers; new questions run live on a free-tier Gemini key with a small daily quota.
+
 An agency running Meta, Google and TikTok for a dozen clients spends its Mondays stitching exports together and writing the same weekly report. MarketGPT does that work and shows its evidence:
 
 - **One trusted dataset from messy exports.** Native platform formats go through normalizers with lineage, FX conversion, dedupe and a visible data-quality layer. Nothing is silently "fixed": rejected rows and every repair are on the Data Quality page. Drop in an unknown CSV and the column mapper proposes a mapping, with a confidence score for each column.

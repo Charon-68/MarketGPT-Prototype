@@ -188,3 +188,11 @@ The user chose a Google AI Studio (Gemini) key rather than an Anthropic one, so 
 ## 2026-12-10, session 3 continued: first Render deploy failed
 **Broke:** the first Render Blueprint deploy failed. A rehearsal from a clean `git archive` of `main`, running the Dockerfile's exact commands, found it: the server crashed at startup on `import httpx` in `app/ai/gemini.py`. `httpx` was only installed by the dev dependencies (`uv sync --no-dev` skips it), and google-genai uses `httpx2` in production. My earlier session-2 Docker rehearsal predates the Gemini adapter, and the test suite runs with dev deps, so neither caught it.
 **Fixed:** the `httpx` import is optional. A new test imports `app.main` with `httpx` made unimportable; it fails on the old code. Rehearsal after the fix: `/health` ok (`provider: gemini`), and overview, report, anomalies and evals all return 200.
+
+## 2026-12-10, session 3 continued: deployed (T0.5)
+**Live:** web https://market-gpt-prototype.vercel.app, API https://marketgpt-api.onrender.com.
+**Broke:**
+- **Render:** the first deploy crashed at startup (`import httpx`; see the previous entry).
+- **Vercel, first build:** "No Next.js version detected". The Root Directory hadn't been set to `web`; the user fixed the setting.
+- **Vercel, second build:** the site loaded but showed "Could not load data". `NEXT_PUBLIC_API_URL` was saved as an empty string. Vercel shows a warning on `NEXT_PUBLIC_` names, which may be why. `?? localhost` only covers a missing value, so `API_URL` was `""` and every call went to the site's own `/api/...` (404). The snapshot fallback didn't help either, because it covers timeouts and network errors, not a 404 from the wrong host. Fix: a blank value counts as missing, and a Vercel build with no value uses the Render URL (`next.config.ts`). I checked it with a `VERCEL=1` build and a blank value, then on the live site.
+**Checked live:** overview (all API calls 200 and under 0.7s once awake); CORS from the Vercel origin; a recorded copilot answer; a live copilot answer (gemini-3.6-flash, 17.8s, 1/1 numbers verified); alerts, reports, advisor, data quality, evals, upload and settings; the client portal via a signed token; and the overview and portal at 375px with no horizontal overflow. Alerts and the report were blank for the first ~3s on a cold instance, then filled in.

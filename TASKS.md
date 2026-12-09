@@ -3,9 +3,9 @@
 ## Status (keep this block current; it is the hand-off point)
 - **Current layer:** L3/L4 live on Gemini (ADR-024); demo cache partly recorded
 - **Last completed task:** Gemini provider + first live run. 4/16 copilot answers and 2/4 reports recorded and verified. Fixed what the verifier caught (fact cut mid-table, currency rounding). Free-tier quota handling.
-- **Next task:** `cd api && uv run python -m app.ai.record_demo --missing-only` once the free-tier daily quota resets (or billing is on), commit `api/app/ai/demo_cache/`, then `make eval` (T4.2, needs ~100 calls, so it needs billing or several days), then prompt v2 (T4.4). Deploy (T0.5) is independent.
+- **Next task:** `cd api && uv run python -m app.ai.record_demo --missing-only` once the free-tier daily quota resets (or billing is on), commit `api/app/ai/demo_cache/`, then `make eval` (T4.2, needs ~100 calls, so it needs billing or several days), then prompt v2 (T4.4). Deployed (T0.5): https://market-gpt-prototype.vercel.app
 - **Branch:** `main`
-- **Blockers / waiting on user:** Vercel + Render connected to the private repo (T0.5); `GEMINI_API_KEY` set in Render's Environment; optionally billing on the AI Studio key (free tier: 5 req/min, 20 req/day per model)
+- **Blockers / waiting on user:** none for the demo. Optional: billing on the AI Studio key (free tier: 5 req/min, 20 req/day per model)
 - **Last updated:** 2026-12-10 ~02:45 machine clock (session 3)
 
 How to work: take the next unchecked task, mark it `[~]` while working and `[x]` when its acceptance criteria pass, append to BUILD_LOG.md, then commit. When a layer's checkpoint passes, merge its branch into `main` with `--no-ff`, deploy, and update the Status block.
@@ -39,7 +39,7 @@ MarketGPT/
 - [x] **T0.2** API skeleton: `uv init` in `api/`; deps (fastapi, uvicorn[standard], pydantic, duckdb, pandas, numpy, scipy, sqlglot, rapidfuzz, pyyaml, anthropic, python-dotenv, slowapi; dev: pytest, ruff, httpx). `app/main.py` with `/health` and CORS for localhost:3000 + the Vercel domain via env. Accept: `uv run uvicorn app.main:app` → `/health` returns 200; `uv run pytest` passes (1 smoke test).
 - [x] **T0.3** Web skeleton: `pnpm create next-app web` (TS, Tailwind, App Router, src-less, eslint), `shadcn init`, add button, card, badge, tabs, table, dialog, dropdown-menu, select, slider, skeleton, tooltip, sheet, command, sonner, chart, input, label, separator, scroll-area, avatar, popover, switch. Add next-themes (dark/light), Inter + Geist Mono. Placeholder home page. Accept: `pnpm dev` renders; `pnpm build` passes.
 - [x] **T0.4** Root `Makefile`: `data`, `api`, `web`, `test`, `eval`, `dev` (runs api + web together). `api/Dockerfile` (python:3.12-slim, uv sync, runs `python -m app.pipeline.build` at build time, then uvicorn on `$PORT`). `.env.example`s.
-- [ ] **T0.5** Deploy hello-world (**needs user**: private GitHub repo, Vercel + Render connected). Web → Vercel (root dir `web`, env `NEXT_PUBLIC_API_URL`). API → Render (Docker, root `api`, env `ANTHROPIC_API_KEY`, `DEMO_MODE=1`, `ALLOWED_ORIGINS`). Accept: both URLs live and the web page calls API `/health`.
+- [x] **T0.5** Deploy hello-world (done 2026-12-10: web https://market-gpt-prototype.vercel.app, API https://marketgpt-api.onrender.com; Gemini key in Render env) (**needs user**: private GitHub repo, Vercel + Render connected). Web → Vercel (root dir `web`, env `NEXT_PUBLIC_API_URL`). API → Render (Docker, root `api`, env `ANTHROPIC_API_KEY`, `DEMO_MODE=1`, `ALLOWED_ORIGINS`). Accept: both URLs live and the web page calls API `/health`.
 
 ## L1: Data foundation (branch `feat/data-foundation`) · target 3.5 h
 - [x] **T1.1** `pipeline/generate.py`: clients, campaigns, curves, budgets, FX, orders, anomalies per DATA_SPEC §1–3; writes ground truth.

@@ -43,7 +43,7 @@ You are continuing a one-day build of **MarketGPT (concept build)**: an AI marke
 ## Open items needing the user
 - [x] **LLM key.** The user chose a Google AI Studio (Gemini) key, not Anthropic (ADR-024). It is in `api/.env` as `GEMINI_API_KEY`; it still has to go into Render's environment settings.
 - [ ] **Private GitHub repo.** Create one only when the user says so (`gh repo create <name> --private --source . --push`).
-- [ ] **Vercel + Render accounts** connected to GitHub (the user does this in the browser).
+- [x] **Vercel + Render** connected and live (2026-12-10): web https://market-gpt-prototype.vercel.app, API https://marketgpt-api.onrender.com (service `marketgpt-api`, Blueprint `marketgpt`).
 - [ ] The internship listing text was never pasted. Some claims are still unverified (see PLAN.md §1).
 
 ## Current status

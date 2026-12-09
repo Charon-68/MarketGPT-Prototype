@@ -16,7 +16,7 @@ Paste this to the new Claude session:
 - **Offline fallback:** 152 static API snapshots in `web/public/snapshots` (regenerate with `cd web && pnpm snapshots` while the API runs). GETs time out after 6s and fall back to the snapshot while a ping wakes the API (`web/lib/api.ts`).
 
 ## Waiting on the user
-1. **Hosting.** The user is connecting Render (Blueprint from `render.yaml`) and then Vercel (root `web`, env `NEXT_PUBLIC_API_URL` = the Render URL, no trailing slash). The full click-by-click steps were given in chat. Render first, because Vercel needs the API URL at build time. `render.yaml` already sets `LLM_PROVIDER=gemini` and `GEMINI_MODEL`; Render will prompt for `GEMINI_API_KEY` and `ALLOWED_ORIGINS`.
+1. **Hosting: done.** Web https://market-gpt-prototype.vercel.app (Vercel, root `web`), API https://marketgpt-api.onrender.com (Render Blueprint from `render.yaml`, `GEMINI_API_KEY` set there). Both auto-deploy on push to `main`. Every page was checked live on desktop and at 375px, including a live copilot answer.
 2. **LLM key: done locally.** The user chose **Gemini** (Google AI Studio key, ADR-024). It is in `api/.env` as `GEMINI_API_KEY` (gitignored). It still has to go into Render's Environment as `GEMINI_API_KEY`.
 
 ## Next steps (in order)
