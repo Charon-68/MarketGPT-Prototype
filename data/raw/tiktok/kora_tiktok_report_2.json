@@ -1,0 +1,1933 @@
+{
+ "advertiser_id": "7294410082736451585",
+ "currency": "USD",
+ "_pulled_at": "2026-12-07T07:00:00Z",
+ "page_info": {
+  "page": 1,
+  "page_size": 1000,
+  "total_number": 120,
+  "total_page": 1
+ },
+ "list": [
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "01/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "456.24",
+    "impressions": "65274",
+    "clicks": "745",
+    "ctr": "1.14",
+    "conversion": "24",
+    "complete_payment": "22",
+    "total_complete_payment_rate": "1714.04"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "01/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "588.65",
+    "impressions": "89219",
+    "clicks": "768",
+    "ctr": "0.86",
+    "conversion": "21",
+    "complete_payment": "20",
+    "total_complete_payment_rate": "1619.29"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "01/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "693.65",
+    "impressions": "110329",
+    "clicks": "1015",
+    "ctr": "0.92",
+    "conversion": "29",
+    "complete_payment": "27",
+    "total_complete_payment_rate": "2546.44"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "02/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "413.20",
+    "impressions": "58319",
+    "clicks": "642",
+    "ctr": "1.10",
+    "conversion": "18",
+    "complete_payment": "17",
+    "total_complete_payment_rate": "1565.68"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "02/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "501.82",
+    "impressions": "71870",
+    "clicks": "666",
+    "ctr": "0.93",
+    "conversion": "21",
+    "complete_payment": "19",
+    "total_complete_payment_rate": "1665.03"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "02/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "516.13",
+    "impressions": "81406",
+    "clicks": "695",
+    "ctr": "0.85",
+    "conversion": "24",
+    "complete_payment": "19",
+    "total_complete_payment_rate": "1453.91"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "03/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "396.28",
+    "impressions": "70683",
+    "clicks": "844",
+    "ctr": "1.19",
+    "conversion": "18",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1283.37"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "03/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "514.03",
+    "impressions": "70837",
+    "clicks": "657",
+    "ctr": "0.93",
+    "conversion": "17",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1485.25"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "03/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "553.28",
+    "impressions": "85383",
+    "clicks": "854",
+    "ctr": "1.00",
+    "conversion": "29",
+    "complete_payment": "27",
+    "total_complete_payment_rate": "2383.29"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "04/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "421.09",
+    "impressions": "65909",
+    "clicks": "747",
+    "ctr": "1.13",
+    "conversion": "12",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "539.61"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "04/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "530.33",
+    "impressions": "77843",
+    "clicks": "682",
+    "ctr": "0.88",
+    "conversion": "20",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "1236.37"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "04/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "544.68",
+    "impressions": "87162",
+    "clicks": "720",
+    "ctr": "0.83",
+    "conversion": "31",
+    "complete_payment": "31",
+    "total_complete_payment_rate": "2675.05"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "05/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "413.62",
+    "impressions": "63190",
+    "clicks": "720",
+    "ctr": "1.14",
+    "conversion": "14",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "926.79"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "05/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "500.98",
+    "impressions": "75851",
+    "clicks": "719",
+    "ctr": "0.95",
+    "conversion": "14",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "816.45"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "05/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "558.06",
+    "impressions": "97257",
+    "clicks": "875",
+    "ctr": "0.90",
+    "conversion": "19",
+    "complete_payment": "19",
+    "total_complete_payment_rate": "1462.48"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "06/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "462.14",
+    "impressions": "71535",
+    "clicks": "867",
+    "ctr": "1.21",
+    "conversion": "14",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "1009.44"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "06/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "546.76",
+    "impressions": "79611",
+    "clicks": "712",
+    "ctr": "0.89",
+    "conversion": "20",
+    "complete_payment": "17",
+    "total_complete_payment_rate": "1448.28"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "06/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "544.42",
+    "impressions": "95723",
+    "clicks": "803",
+    "ctr": "0.84",
+    "conversion": "19",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1305.77"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "07/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "522.49",
+    "impressions": "87705",
+    "clicks": "1124",
+    "ctr": "1.28",
+    "conversion": "18",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1538.75"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "07/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "564.59",
+    "impressions": "82394",
+    "clicks": "657",
+    "ctr": "0.80",
+    "conversion": "15",
+    "complete_payment": "13",
+    "total_complete_payment_rate": "1081.45"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "07/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "708.24",
+    "impressions": "103137",
+    "clicks": "891",
+    "ctr": "0.86",
+    "conversion": "18",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "1314.90"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "08/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "442.82",
+    "impressions": "70717",
+    "clicks": "852",
+    "ctr": "1.20",
+    "conversion": "18",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "1349.60"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "08/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "507.90",
+    "impressions": "81821",
+    "clicks": "727",
+    "ctr": "0.89",
+    "conversion": "15",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "1226.68"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "08/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "680.81",
+    "impressions": "103491",
+    "clicks": "818",
+    "ctr": "0.79",
+    "conversion": "25",
+    "complete_payment": "20",
+    "total_complete_payment_rate": "1728.95"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "09/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "408.80",
+    "impressions": "70391",
+    "clicks": "829",
+    "ctr": "1.18",
+    "conversion": "9",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "635.78"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "09/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "492.22",
+    "impressions": "77469",
+    "clicks": "742",
+    "ctr": "0.96",
+    "conversion": "13",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "883.21"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "09/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "471.67",
+    "impressions": "67634",
+    "clicks": "584",
+    "ctr": "0.86",
+    "conversion": "21",
+    "complete_payment": "19",
+    "total_complete_payment_rate": "1519.98"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "10/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "383.27",
+    "impressions": "63052",
+    "clicks": "855",
+    "ctr": "1.36",
+    "conversion": "12",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "855.31"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "10/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "562.14",
+    "impressions": "89757",
+    "clicks": "757",
+    "ctr": "0.84",
+    "conversion": "17",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1286.78"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "10/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "532.39",
+    "impressions": "73256",
+    "clicks": "659",
+    "ctr": "0.90",
+    "conversion": "25",
+    "complete_payment": "22",
+    "total_complete_payment_rate": "1631.20"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "11/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "372.77",
+    "impressions": "60222",
+    "clicks": "679",
+    "ctr": "1.13",
+    "conversion": "14",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "1090.98"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "11/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "466.99",
+    "impressions": "68978",
+    "clicks": "572",
+    "ctr": "0.83",
+    "conversion": "15",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "1198.31"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "11/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "596.14",
+    "impressions": "98474",
+    "clicks": "879",
+    "ctr": "0.89",
+    "conversion": "29",
+    "complete_payment": "22",
+    "total_complete_payment_rate": "1729.98"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "12/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "458.24",
+    "impressions": "72660",
+    "clicks": "832",
+    "ctr": "1.15",
+    "conversion": "17",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1200.24"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "12/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "505.01",
+    "impressions": "68725",
+    "clicks": "669",
+    "ctr": "0.97",
+    "conversion": "16",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "1143.95"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "12/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "589.24",
+    "impressions": "93970",
+    "clicks": "807",
+    "ctr": "0.86",
+    "conversion": "20",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1477.11"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "13/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "424.17",
+    "impressions": "62364",
+    "clicks": "811",
+    "ctr": "1.30",
+    "conversion": "18",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "1355.92"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "13/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "548.78",
+    "impressions": "76288",
+    "clicks": "712",
+    "ctr": "0.93",
+    "conversion": "15",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "1068.42"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "13/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "650.50",
+    "impressions": "96548",
+    "clicks": "821",
+    "ctr": "0.85",
+    "conversion": "15",
+    "complete_payment": "13",
+    "total_complete_payment_rate": "1365.74"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "14/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "518.08",
+    "impressions": "85464",
+    "clicks": "890",
+    "ctr": "1.04",
+    "conversion": "11",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "950.69"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "14/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "532.16",
+    "impressions": "68560",
+    "clicks": "553",
+    "ctr": "0.81",
+    "conversion": "15",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "937.33"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "14/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "647.66",
+    "impressions": "106807",
+    "clicks": "885",
+    "ctr": "0.83",
+    "conversion": "15",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "1249.88"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "15/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "404.35",
+    "impressions": "69273",
+    "clicks": "816",
+    "ctr": "1.18",
+    "conversion": "19",
+    "complete_payment": "17",
+    "total_complete_payment_rate": "1492.59"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "15/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "572.43",
+    "impressions": "75169",
+    "clicks": "718",
+    "ctr": "0.96",
+    "conversion": "25",
+    "complete_payment": "23",
+    "total_complete_payment_rate": "2011.23"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "15/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "742.81",
+    "impressions": "112681",
+    "clicks": "920",
+    "ctr": "0.82",
+    "conversion": "22",
+    "complete_payment": "21",
+    "total_complete_payment_rate": "1951.41"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "16/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "414.60",
+    "impressions": "61917",
+    "clicks": "714",
+    "ctr": "1.15",
+    "conversion": "8",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "540.76"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "16/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "560.95",
+    "impressions": "72142",
+    "clicks": "660",
+    "ctr": "0.91",
+    "conversion": "14",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "849.99"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "16/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "576.88",
+    "impressions": "94991",
+    "clicks": "789",
+    "ctr": "0.83",
+    "conversion": "25",
+    "complete_payment": "24",
+    "total_complete_payment_rate": "1901.79"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "17/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "407.98",
+    "impressions": "60666",
+    "clicks": "722",
+    "ctr": "1.19",
+    "conversion": "13",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "949.86"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "17/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "465.71",
+    "impressions": "62348",
+    "clicks": "526",
+    "ctr": "0.84",
+    "conversion": "21",
+    "complete_payment": "19",
+    "total_complete_payment_rate": "1738.43"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "17/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "579.82",
+    "impressions": "82433",
+    "clicks": "757",
+    "ctr": "0.92",
+    "conversion": "15",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "924.82"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "18/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "421.07",
+    "impressions": "62563",
+    "clicks": "682",
+    "ctr": "1.09",
+    "conversion": "17",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "1228.38"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "18/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "432.37",
+    "impressions": "61395",
+    "clicks": "542",
+    "ctr": "0.88",
+    "conversion": "10",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "724.70"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "18/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "634.89",
+    "impressions": "85027",
+    "clicks": "653",
+    "ctr": "0.77",
+    "conversion": "27",
+    "complete_payment": "18",
+    "total_complete_payment_rate": "1437.51"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "19/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "429.74",
+    "impressions": "62591",
+    "clicks": "663",
+    "ctr": "1.06",
+    "conversion": "11",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "661.32"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "19/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "579.50",
+    "impressions": "90167",
+    "clicks": "696",
+    "ctr": "0.77",
+    "conversion": "21",
+    "complete_payment": "18",
+    "total_complete_payment_rate": "1348.22"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "19/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "568.26",
+    "impressions": "85388",
+    "clicks": "712",
+    "ctr": "0.83",
+    "conversion": "14",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "1228.84"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "20/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "422.66",
+    "impressions": "67693",
+    "clicks": "463",
+    "ctr": "0.68",
+    "conversion": "21",
+    "complete_payment": "17",
+    "total_complete_payment_rate": "1430.35"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "20/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "306.36",
+    "impressions": "51008",
+    "clicks": "495",
+    "ctr": "0.97",
+    "conversion": "7",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "465.64"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "20/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "389.76",
+    "impressions": "56184",
+    "clicks": "417",
+    "ctr": "0.74",
+    "conversion": "13",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "761.80"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "20/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "476.44",
+    "impressions": "64134",
+    "clicks": "478",
+    "ctr": "0.75",
+    "conversion": "12",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "851.86"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "21/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "481.17",
+    "impressions": "81041",
+    "clicks": "548",
+    "ctr": "0.68",
+    "conversion": "6",
+    "complete_payment": "4",
+    "total_complete_payment_rate": "363.06"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "21/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "350.31",
+    "impressions": "58870",
+    "clicks": "477",
+    "ctr": "0.81",
+    "conversion": "11",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "655.31"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "21/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "448.61",
+    "impressions": "64506",
+    "clicks": "421",
+    "ctr": "0.65",
+    "conversion": "10",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "747.52"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "21/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "434.44",
+    "impressions": "68935",
+    "clicks": "436",
+    "ctr": "0.63",
+    "conversion": "13",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "650.92"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "22/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "559.01",
+    "impressions": "90602",
+    "clicks": "519",
+    "ctr": "0.57",
+    "conversion": "14",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "1210.10"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "22/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "330.94",
+    "impressions": "49614",
+    "clicks": "401",
+    "ctr": "0.81",
+    "conversion": "7",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "736.84"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "22/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "372.43",
+    "impressions": "50339",
+    "clicks": "351",
+    "ctr": "0.70",
+    "conversion": "4",
+    "complete_payment": "4",
+    "total_complete_payment_rate": "347.05"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "22/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "485.84",
+    "impressions": "75301",
+    "clicks": "498",
+    "ctr": "0.66",
+    "conversion": "11",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "925.40"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "23/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "431.06",
+    "impressions": "70461",
+    "clicks": "398",
+    "ctr": "0.56",
+    "conversion": "14",
+    "complete_payment": "13",
+    "total_complete_payment_rate": "867.17"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "23/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "311.63",
+    "impressions": "55096",
+    "clicks": "414",
+    "ctr": "0.75",
+    "conversion": "7",
+    "complete_payment": "6",
+    "total_complete_payment_rate": "493.10"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "23/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "352.52",
+    "impressions": "50915",
+    "clicks": "313",
+    "ctr": "0.61",
+    "conversion": "10",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "636.54"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "23/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "441.28",
+    "impressions": "66362",
+    "clicks": "374",
+    "ctr": "0.56",
+    "conversion": "8",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "558.87"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "24/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "376.78",
+    "impressions": "68551",
+    "clicks": "374",
+    "ctr": "0.55",
+    "conversion": "7",
+    "complete_payment": "5",
+    "total_complete_payment_rate": "386.35"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "24/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "249.95",
+    "impressions": "38652",
+    "clicks": "275",
+    "ctr": "0.71",
+    "conversion": "7",
+    "complete_payment": "5",
+    "total_complete_payment_rate": "363.63"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "24/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "384.46",
+    "impressions": "57842",
+    "clicks": "299",
+    "ctr": "0.52",
+    "conversion": "3",
+    "complete_payment": "3",
+    "total_complete_payment_rate": "390.53"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "24/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "389.73",
+    "impressions": "65030",
+    "clicks": "345",
+    "ctr": "0.53",
+    "conversion": "7",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "534.73"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "25/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "371.33",
+    "impressions": "64747",
+    "clicks": "495",
+    "ctr": "0.76",
+    "conversion": "21",
+    "complete_payment": "19",
+    "total_complete_payment_rate": "1736.16"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "25/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "272.67",
+    "impressions": "40602",
+    "clicks": "501",
+    "ctr": "1.23",
+    "conversion": "8",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "566.92"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "25/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "388.83",
+    "impressions": "54895",
+    "clicks": "477",
+    "ctr": "0.87",
+    "conversion": "11",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "710.71"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "25/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "443.89",
+    "impressions": "66765",
+    "clicks": "569",
+    "ctr": "0.85",
+    "conversion": "25",
+    "complete_payment": "21",
+    "total_complete_payment_rate": "1810.99"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "26/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "429.80",
+    "impressions": "71080",
+    "clicks": "623",
+    "ctr": "0.88",
+    "conversion": "15",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "1330.96"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "26/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "324.45",
+    "impressions": "42918",
+    "clicks": "512",
+    "ctr": "1.19",
+    "conversion": "7",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "495.10"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "26/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "409.70",
+    "impressions": "61896",
+    "clicks": "558",
+    "ctr": "0.90",
+    "conversion": "15",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "1244.48"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "26/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "439.83",
+    "impressions": "62206",
+    "clicks": "600",
+    "ctr": "0.96",
+    "conversion": "16",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "979.21"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "27/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "787.00",
+    "impressions": "127440",
+    "clicks": "1093",
+    "ctr": "0.86",
+    "conversion": "28",
+    "complete_payment": "22",
+    "total_complete_payment_rate": "1977.28"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "27/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "709.38",
+    "impressions": "104774",
+    "clicks": "1163",
+    "ctr": "1.11",
+    "conversion": "18",
+    "complete_payment": "17",
+    "total_complete_payment_rate": "1483.44"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "27/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "713.13",
+    "impressions": "102021",
+    "clicks": "922",
+    "ctr": "0.90",
+    "conversion": "24",
+    "complete_payment": "21",
+    "total_complete_payment_rate": "1791.60"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "27/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "830.16",
+    "impressions": "111965",
+    "clicks": "937",
+    "ctr": "0.84",
+    "conversion": "28",
+    "complete_payment": "26",
+    "total_complete_payment_rate": "2050.74"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "28/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "946.07",
+    "impressions": "155936",
+    "clicks": "1338",
+    "ctr": "0.86",
+    "conversion": "43",
+    "complete_payment": "39",
+    "total_complete_payment_rate": "3307.89"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "28/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "632.46",
+    "impressions": "86309",
+    "clicks": "1062",
+    "ctr": "1.23",
+    "conversion": "13",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "980.82"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "28/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "681.34",
+    "impressions": "106345",
+    "clicks": "952",
+    "ctr": "0.90",
+    "conversion": "16",
+    "complete_payment": "13",
+    "total_complete_payment_rate": "1185.92"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "28/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "770.85",
+    "impressions": "109638",
+    "clicks": "1009",
+    "ctr": "0.92",
+    "conversion": "26",
+    "complete_payment": "24",
+    "total_complete_payment_rate": "2002.43"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "29/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "874.02",
+    "impressions": "146301",
+    "clicks": "1249",
+    "ctr": "0.85",
+    "conversion": "37",
+    "complete_payment": "29",
+    "total_complete_payment_rate": "2404.63"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "29/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "543.73",
+    "impressions": "74153",
+    "clicks": "864",
+    "ctr": "1.17",
+    "conversion": "10",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "901.47"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "29/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "729.53",
+    "impressions": "107871",
+    "clicks": "942",
+    "ctr": "0.87",
+    "conversion": "13",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "715.60"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "29/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "843.25",
+    "impressions": "139590",
+    "clicks": "1191",
+    "ctr": "0.85",
+    "conversion": "32",
+    "complete_payment": "31",
+    "total_complete_payment_rate": "2547.93"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "30/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "707.32",
+    "impressions": "113430",
+    "clicks": "974",
+    "ctr": "0.86",
+    "conversion": "30",
+    "complete_payment": "27",
+    "total_complete_payment_rate": "2294.66"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "30/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "492.61",
+    "impressions": "73131",
+    "clicks": "810",
+    "ctr": "1.11",
+    "conversion": "14",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "861.55"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "30/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "629.07",
+    "impressions": "93196",
+    "clicks": "869",
+    "ctr": "0.93",
+    "conversion": "22",
+    "complete_payment": "20",
+    "total_complete_payment_rate": "1742.46"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "30/11/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "784.95",
+    "impressions": "127916",
+    "clicks": "1178",
+    "ctr": "0.92",
+    "conversion": "30",
+    "complete_payment": "27",
+    "total_complete_payment_rate": "2407.11"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780652038407028853",
+    "stat_time_day": "01/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "Kora | BFCM Drop 🖤 TikTok",
+    "spend": "369.26",
+    "impressions": "61940",
+    "clicks": "589",
+    "ctr": "0.95",
+    "conversion": "7",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "609.41"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "01/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "286.85",
+    "impressions": "38348",
+    "clicks": "456",
+    "ctr": "1.19",
+    "conversion": "12",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "1048.58"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "01/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "354.49",
+    "impressions": "54313",
+    "clicks": "502",
+    "ctr": "0.92",
+    "conversion": "8",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "607.79"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "01/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "405.50",
+    "impressions": "66989",
+    "clicks": "578",
+    "ctr": "0.86",
+    "conversion": "10",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "651.91"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "02/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "404.48",
+    "impressions": "57363",
+    "clicks": "716",
+    "ctr": "1.25",
+    "conversion": "15",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "1147.37"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "02/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "558.94",
+    "impressions": "77481",
+    "clicks": "798",
+    "ctr": "1.03",
+    "conversion": "19",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1335.63"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "02/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "582.35",
+    "impressions": "82524",
+    "clicks": "645",
+    "ctr": "0.78",
+    "conversion": "22",
+    "complete_payment": "17",
+    "total_complete_payment_rate": "1380.16"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "03/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "362.38",
+    "impressions": "56089",
+    "clicks": "635",
+    "ctr": "1.13",
+    "conversion": "19",
+    "complete_payment": "17",
+    "total_complete_payment_rate": "1352.49"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "03/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "461.54",
+    "impressions": "78390",
+    "clicks": "743",
+    "ctr": "0.95",
+    "conversion": "17",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "1508.10"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "03/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "671.10",
+    "impressions": "114548",
+    "clicks": "938",
+    "ctr": "0.82",
+    "conversion": "26",
+    "complete_payment": "20",
+    "total_complete_payment_rate": "1824.62"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "04/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "494.07",
+    "impressions": "68603",
+    "clicks": "778",
+    "ctr": "1.13",
+    "conversion": "14",
+    "complete_payment": "13",
+    "total_complete_payment_rate": "865.69"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "04/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "605.51",
+    "impressions": "93497",
+    "clicks": "843",
+    "ctr": "0.90",
+    "conversion": "19",
+    "complete_payment": "18",
+    "total_complete_payment_rate": "1516.97"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "04/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "609.45",
+    "impressions": "87185",
+    "clicks": "664",
+    "ctr": "0.76",
+    "conversion": "21",
+    "complete_payment": "20",
+    "total_complete_payment_rate": "1868.15"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "05/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "425.81",
+    "impressions": "67313",
+    "clicks": "795",
+    "ctr": "1.18",
+    "conversion": "12",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "840.44"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "05/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "557.97",
+    "impressions": "79246",
+    "clicks": "738",
+    "ctr": "0.93",
+    "conversion": "17",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "1416.36"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "05/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "676.78",
+    "impressions": "97350",
+    "clicks": "837",
+    "ctr": "0.86",
+    "conversion": "27",
+    "complete_payment": "23",
+    "total_complete_payment_rate": "1947.57"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781346721973549153",
+    "stat_time_day": "06/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Smart+_US",
+    "spend": "463.24",
+    "impressions": "84278",
+    "clicks": "994",
+    "ctr": "1.18",
+    "conversion": "12",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "731.79"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1781707455459853724",
+    "stat_time_day": "06/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_InFeed_Prospecting_UK",
+    "spend": "504.31",
+    "impressions": "79300",
+    "clicks": "679",
+    "ctr": "0.86",
+    "conversion": "17",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "1354.53"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1788825781759307740",
+    "stat_time_day": "06/12/2026"
+   },
+   "metrics": {
+    "campaign_name": "KORA_TT_Spark_UGC",
+    "spend": "674.90",
+    "impressions": "99090",
+    "clicks": "869",
+    "ctr": "0.88",
+    "conversion": "24",
+    "complete_payment": "20",
+    "total_complete_payment_rate": "1774.84"
+   }
+  }
+ ]
+}

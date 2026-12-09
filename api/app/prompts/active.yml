@@ -1,0 +1,6 @@
+# Active prompt versions (ADR-018). Bump a version here after an eval run shows it helps;
+# record the reason and the score delta in CHANGELOG.md.
+copilot: v1
+report: v1
+anomaly_explain: v1
+advisor_rationale: v1

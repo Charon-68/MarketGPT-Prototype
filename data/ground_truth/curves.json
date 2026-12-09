@@ -1,0 +1,166 @@
+{
+  "seed": 42,
+  "note": "True response curves used by the generator. Spend in the client's reporting currency.",
+  "curves": [
+    {
+      "client_id": "lumen",
+      "platform": "meta",
+      "a": 0.055642,
+      "b": 0.72,
+      "spend_currency": "INR",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 77.899024,
+      "aov": 1400.0,
+      "target_at_baseline": {
+        "roas": 3.4
+      },
+      "baseline_daily_spend": 72000.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "lumen",
+      "platform": "google",
+      "a": 0.161628,
+      "b": 0.62,
+      "spend_currency": "INR",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 226.278995,
+      "aov": 1400.0,
+      "target_at_baseline": {
+        "roas": 4.2
+      },
+      "baseline_daily_spend": 36000.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "lumen",
+      "platform": "tiktok",
+      "a": 0.010283,
+      "b": 0.8,
+      "spend_currency": "INR",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 14.396567,
+      "aov": 1400.0,
+      "target_at_baseline": {
+        "roas": 2.2
+      },
+      "baseline_daily_spend": 12000.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "northwind",
+      "platform": "meta",
+      "a": 0.04066,
+      "b": 0.75,
+      "spend_currency": "USD",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": null,
+      "aov": null,
+      "target_at_baseline": {
+        "cpa": 140.0
+      },
+      "baseline_daily_spend": 1050.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "northwind",
+      "platform": "google",
+      "a": 0.279078,
+      "b": 0.58,
+      "spend_currency": "USD",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": null,
+      "aov": null,
+      "target_at_baseline": {
+        "cpa": 95.0
+      },
+      "baseline_daily_spend": 2450.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "kora",
+      "platform": "meta",
+      "a": 0.306523,
+      "b": 0.7,
+      "spend_currency": "USD",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 26.054441,
+      "aov": 85.0,
+      "target_at_baseline": {
+        "roas": 3.3
+      },
+      "baseline_daily_spend": 979.9999999999999,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "kora",
+      "platform": "google",
+      "a": 0.504263,
+      "b": 0.6,
+      "spend_currency": "USD",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 42.862325,
+      "aov": 85.0,
+      "target_at_baseline": {
+        "roas": 4.5
+      },
+      "baseline_daily_spend": 280.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "kora",
+      "platform": "tiktok",
+      "a": 0.114633,
+      "b": 0.82,
+      "spend_currency": "USD",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 9.743771,
+      "aov": 85.0,
+      "target_at_baseline": {
+        "roas": 2.6
+      },
+      "baseline_daily_spend": 1540.0000000000002,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "chaipoint",
+      "platform": "meta",
+      "a": 0.033619,
+      "b": 0.78,
+      "spend_currency": "INR",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 11.766799,
+      "aov": 350.0,
+      "target_at_baseline": {
+        "roas": 2.0
+      },
+      "baseline_daily_spend": 3150.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    },
+    {
+      "client_id": "chaipoint",
+      "platform": "google",
+      "a": 0.15273,
+      "b": 0.66,
+      "spend_currency": "INR",
+      "grain": "client x platform x day (total platform spend)",
+      "output": "conversions",
+      "revenue_a": 53.455331,
+      "aov": 350.0,
+      "target_at_baseline": {
+        "roas": 2.8
+      },
+      "baseline_daily_spend": 5850.0,
+      "formula": "E[conversions] = a * spend^b ; E[revenue] = revenue_a * spend^b"
+    }
+  ]
+}

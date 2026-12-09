@@ -1,0 +1,685 @@
+{
+ "advertiser_id": "7301845529016344578",
+ "currency": "AED",
+ "_pulled_at": "2026-12-07T07:00:00Z",
+ "page_info": {
+  "page": 1,
+  "page_size": 1000,
+  "total_number": 42,
+  "total_page": 1
+ },
+ "list": [
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-15 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "255.90",
+    "impressions": "11727",
+    "clicks": "118",
+    "ctr": "1.01",
+    "conversion": "9",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "573.04"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-15 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "254.81",
+    "impressions": "13620",
+    "clicks": "113",
+    "ctr": "0.83",
+    "conversion": "7",
+    "complete_payment": "5",
+    "total_complete_payment_rate": "260.13"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-16 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "269.72",
+    "impressions": "13296",
+    "clicks": "154",
+    "ctr": "1.16",
+    "conversion": "7",
+    "complete_payment": "6",
+    "total_complete_payment_rate": "438.50"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-16 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "255.41",
+    "impressions": "14543",
+    "clicks": "107",
+    "ctr": "0.74",
+    "conversion": "9",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "653.40"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-17 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "258.98",
+    "impressions": "12119",
+    "clicks": "138",
+    "ctr": "1.14",
+    "conversion": "10",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "583.75"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-17 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "224.73",
+    "impressions": "12207",
+    "clicks": "109",
+    "ctr": "0.89",
+    "conversion": "12",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "551.30"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-18 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "267.06",
+    "impressions": "15334",
+    "clicks": "193",
+    "ctr": "1.26",
+    "conversion": "11",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "609.27"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-18 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "258.21",
+    "impressions": "13479",
+    "clicks": "102",
+    "ctr": "0.76",
+    "conversion": "18",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "926.70"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-19 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "305.37",
+    "impressions": "15280",
+    "clicks": "163",
+    "ctr": "1.07",
+    "conversion": "11",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "539.16"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-19 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "258.49",
+    "impressions": "14960",
+    "clicks": "156",
+    "ctr": "1.04",
+    "conversion": "9",
+    "complete_payment": "6",
+    "total_complete_payment_rate": "372.94"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-20 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "256.42",
+    "impressions": "12761",
+    "clicks": "163",
+    "ctr": "1.28",
+    "conversion": "14",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "868.33"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-20 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "286.42",
+    "impressions": "16970",
+    "clicks": "136",
+    "ctr": "0.80",
+    "conversion": "9",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "521.33"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-21 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "299.70",
+    "impressions": "15620",
+    "clicks": "169",
+    "ctr": "1.08",
+    "conversion": "17",
+    "complete_payment": "14",
+    "total_complete_payment_rate": "700.27"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-21 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "325.55",
+    "impressions": "18232",
+    "clicks": "163",
+    "ctr": "0.89",
+    "conversion": "16",
+    "complete_payment": "16",
+    "total_complete_payment_rate": "965.17"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-22 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "233.13",
+    "impressions": "11466",
+    "clicks": "104",
+    "ctr": "0.91",
+    "conversion": "9",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "636.60"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-22 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "270.60",
+    "impressions": "14860",
+    "clicks": "114",
+    "ctr": "0.77",
+    "conversion": "9",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "410.45"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-23 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "236.40",
+    "impressions": "10608",
+    "clicks": "111",
+    "ctr": "1.05",
+    "conversion": "10",
+    "complete_payment": "8",
+    "total_complete_payment_rate": "452.86"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-23 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "228.30",
+    "impressions": "13661",
+    "clicks": "97",
+    "ctr": "0.71",
+    "conversion": "12",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "549.80"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-24 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "259.42",
+    "impressions": "12037",
+    "clicks": "142",
+    "ctr": "1.18",
+    "conversion": "11",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "757.05"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-24 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "243.03",
+    "impressions": "15093",
+    "clicks": "122",
+    "ctr": "0.81",
+    "conversion": "11",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "607.48"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-25 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "253.10",
+    "impressions": "11581",
+    "clicks": "141",
+    "ctr": "1.22",
+    "conversion": "10",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "535.47"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-25 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "275.69",
+    "impressions": "15610",
+    "clicks": "135",
+    "ctr": "0.86",
+    "conversion": "10",
+    "complete_payment": "6",
+    "total_complete_payment_rate": "287.70"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-26 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "327.42",
+    "impressions": "15511",
+    "clicks": "199",
+    "ctr": "1.28",
+    "conversion": "9",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "361.23"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-26 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "367.08",
+    "impressions": "24252",
+    "clicks": "205",
+    "ctr": "0.85",
+    "conversion": "17",
+    "complete_payment": "15",
+    "total_complete_payment_rate": "873.36"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-27 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "387.92",
+    "impressions": "20171",
+    "clicks": "218",
+    "ctr": "1.08",
+    "conversion": "21",
+    "complete_payment": "19",
+    "total_complete_payment_rate": "1281.78"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-27 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "397.68",
+    "impressions": "23114",
+    "clicks": "219",
+    "ctr": "0.95",
+    "conversion": "13",
+    "complete_payment": "13",
+    "total_complete_payment_rate": "845.44"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-28 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "347.88",
+    "impressions": "17241",
+    "clicks": "175",
+    "ctr": "1.02",
+    "conversion": "8",
+    "complete_payment": "6",
+    "total_complete_payment_rate": "456.86"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-28 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "335.97",
+    "impressions": "18975",
+    "clicks": "165",
+    "ctr": "0.87",
+    "conversion": "10",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "574.78"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-29 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "298.85",
+    "impressions": "15146",
+    "clicks": "177",
+    "ctr": "1.17",
+    "conversion": "12",
+    "complete_payment": "12",
+    "total_complete_payment_rate": "726.93"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-29 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "297.17",
+    "impressions": "19173",
+    "clicks": "173",
+    "ctr": "0.90",
+    "conversion": "11",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "705.38"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-11-30 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "257.23",
+    "impressions": "13057",
+    "clicks": "133",
+    "ctr": "1.02",
+    "conversion": "11",
+    "complete_payment": "10",
+    "total_complete_payment_rate": "555.50"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-11-30 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "261.48",
+    "impressions": "14957",
+    "clicks": "106",
+    "ctr": "0.71",
+    "conversion": "6",
+    "complete_payment": "5",
+    "total_complete_payment_rate": "261.64"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-12-01 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "215.03",
+    "impressions": "10272",
+    "clicks": "90",
+    "ctr": "0.88",
+    "conversion": "7",
+    "complete_payment": "6",
+    "total_complete_payment_rate": "322.05"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-12-01 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "244.81",
+    "impressions": "16335",
+    "clicks": "131",
+    "ctr": "0.80",
+    "conversion": "7",
+    "complete_payment": "5",
+    "total_complete_payment_rate": "399.67"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-12-02 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "277.82",
+    "impressions": "12076",
+    "clicks": "152",
+    "ctr": "1.26",
+    "conversion": "7",
+    "complete_payment": "7",
+    "total_complete_payment_rate": "375.15"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-12-02 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "263.41",
+    "impressions": "14091",
+    "clicks": "112",
+    "ctr": "0.79",
+    "conversion": "11",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "686.39"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-12-03 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "288.94",
+    "impressions": "15906",
+    "clicks": "175",
+    "ctr": "1.10",
+    "conversion": "10",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "551.78"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-12-03 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "276.49",
+    "impressions": "18013",
+    "clicks": "139",
+    "ctr": "0.77",
+    "conversion": "10",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "594.03"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-12-04 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "314.54",
+    "impressions": "14752",
+    "clicks": "178",
+    "ctr": "1.21",
+    "conversion": "11",
+    "complete_payment": "11",
+    "total_complete_payment_rate": "619.84"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-12-04 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "293.59",
+    "impressions": "17084",
+    "clicks": "148",
+    "ctr": "0.87",
+    "conversion": "4",
+    "complete_payment": "3",
+    "total_complete_payment_rate": "244.62"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1780319177151079794",
+    "stat_time_day": "2026-12-05 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "Lumen GCC | In-Feed Prospecting",
+    "spend": "242.27",
+    "impressions": "11741",
+    "clicks": "146",
+    "ctr": "1.24",
+    "conversion": "15",
+    "complete_payment": "13",
+    "total_complete_payment_rate": "738.26"
+   }
+  },
+  {
+   "dimensions": {
+    "campaign_id": "1787709715711567120",
+    "stat_time_day": "2026-12-05 20:00:00"
+   },
+   "metrics": {
+    "campaign_name": "LUMEN_TT_UAE_Spark_Ads",
+    "spend": "284.09",
+    "impressions": "16729",
+    "clicks": "150",
+    "ctr": "0.90",
+    "conversion": "10",
+    "complete_payment": "9",
+    "total_complete_payment_rate": "489.49"
+   }
+  }
+ ]
+}

@@ -107,3 +107,29 @@ The agency workspace is open. The client portal at `/portal/[token]` uses a sign
 - **Decision:** the overview trend uses a metric switcher (Spend / Revenue / ROAS / Conversions / CPA) and small multiples, not a dual-axis spend+ROAS chart as TASKS T2.2 originally said.
 - **Why:** two y-scales on one plot let the reader infer a relationship from where the designer put the axes. This is the most common chart mistake in agency reports, and avoiding it is part of the "trustworthy numbers" story.
 - **Also:** platform colours are fixed slots of a colour-blind-validated categorical palette (Meta blue, Google orange, TikTok aqua). They never change with the white-label brand, so a platform keeps its colour on every screen.
+
+## ADR-021: Demo mode replays recorded answers first
+- **Decision:** with `DEMO_MODE=1`, a copilot question whose normalised text matches a recorded answer (same client, same prompt version) is replayed from `app/ai/demo_cache/` with realistic step delays. Live calls happen only for unrecorded questions or when the user presses "Run live". This replaces "live first, cached fallback after 8s" from AI_SPEC.
+- **Why:** the demo runs on a free Render instance that cold-starts, and an interviewer clicking a starter question must never wait 8s and then see a fallback. Replay is labelled in the UI ("replayed · recorded <date>"), so it is honest. Unrecorded questions still go live, which shows the system isn't canned.
+- **Also:** the report falls back to a deterministic template (all numbers bound to facts) when no API key is configured, so every page works without the LLM.
+
+## ADR-022: Anomaly engine calibration
+- **Decision:** on top of the weekday-adjusted rolling robust z (AI_SPEC §5) the engine adds:
+  1. a MAD computed within each trailing window, so scores exist from day 15 instead of day 42;
+  2. a sustained-shift detector (5 days with mean z ≥ 2, at least 4 of the 5 the same sign);
+  3. a single-day bar of |z| ≥ 5;
+  4. per-metric materiality floors;
+  5. a Poisson gate on conversion-based metrics;
+  6. a promotions calendar (Diwali, BFCM) that marks spend/CPM/conversion surges as *expected*;
+  7. a link to ingestion rejects, so a move on a day with rejected rows is labelled as a likely data gap.
+- **Why:** the first version found 4 of 6 injected anomalies and raised 60 alerts, so an account manager would have stopped reading them. Each rule targets one measured failure: A5 needed scores before day 42; A6 (a +35% ROAS lift) is never above 4.2 on any single day; most false alarms were planned promotions or noise on low lead volumes.
+- **Result** (`evals/anomaly_eval.py`, scored against the generator's ground truth): recall 6/6, precision 0.73, 15 alerts in the feed plus 2 labelled as data gaps. A regression test enforces recall = 1 and precision ≥ 0.6.
+
+## ADR-023: Budget advisor uses partial pooling and a no-harm gate
+- **Decision:**
+  - Each platform's fitted elasticity is shrunk toward a prior (b ~ N(0.70, 0.10²)), weighted by its bootstrap uncertainty, and bounded to [0.2, 0.98].
+  - The curve is anchored at the data's geometric mean.
+  - Promotion days are excluded from fitting.
+  - A reallocation is recommended only if it improves the outcome in at least 80% of posterior draws. Otherwise the advisor says "hold and run a holdout test".
+- **Why:** unpooled log-log fits were badly confounded. Spend rises in promotions, when conversion rate rises too, so the fits gave b of 1.21 and 1.27 where the truth was 0.75 and 0.80. On the generator's true curves, 2 of 4 clients' recommendations would have *lost* conversions.
+- **Result** (`evals/advisor_eval.py`): elasticity MAE 0.195 → 0.074; 90% interval coverage 0.9; 0 harmful recommendations, against 2 before. Recommended moves capture 65–103% of what an oracle using the true curves would gain.

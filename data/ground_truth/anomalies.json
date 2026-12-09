@@ -1,0 +1,83 @@
+{
+  "seed": 42,
+  "anomalies": [
+    {
+      "id": "A1",
+      "client_id": "lumen",
+      "platform": "meta",
+      "metric": "cvr",
+      "start": "2026-11-30",
+      "end": "2026-12-03",
+      "type": "cpa_spike_pixel_break",
+      "magnitude": -0.45,
+      "multiplier": 0.55,
+      "tracking_only": true,
+      "description": "Pixel break: reported conversions (so CVR) drop 45%; CPC unchanged, so CPA spikes ~82%. First-party orders are unaffected."
+    },
+    {
+      "id": "A2",
+      "client_id": "northwind",
+      "platform": "google",
+      "metric": "spend",
+      "start": "2026-10-14",
+      "end": "2026-10-15",
+      "type": "spend_spike_budget_cap_removed",
+      "magnitude": 1.6,
+      "multiplier": 2.6,
+      "tracking_only": false,
+      "description": "Budget cap removed: spend ×2.6. Leads follow the concave curve, so CPA rises."
+    },
+    {
+      "id": "A3",
+      "client_id": "kora",
+      "platform": "tiktok",
+      "metric": "ctr",
+      "start": "2026-11-18",
+      "end": "2026-11-24",
+      "type": "ctr_decay_creative_fatigue",
+      "magnitude": -0.4,
+      "multiplier": 0.6,
+      "tracking_only": false,
+      "description": "Creative fatigue: CTR decays linearly to −40% by the last day; conversions fall with clicks (CVR constant)."
+    },
+    {
+      "id": "A4",
+      "client_id": "chaipoint",
+      "platform": "google",
+      "metric": "conversions",
+      "start": "2026-11-05",
+      "end": "2026-11-05",
+      "type": "conversions_zero_tracking_outage",
+      "magnitude": -1.0,
+      "multiplier": 0.0,
+      "tracking_only": true,
+      "description": "Tracking outage: zero reported conversions for one day; orders normal."
+    },
+    {
+      "id": "A5",
+      "client_id": "kora",
+      "platform": "meta",
+      "metric": "cpm",
+      "start": "2026-10-02",
+      "end": "2026-10-03",
+      "type": "cpm_spike_auction_pressure",
+      "magnitude": 0.8,
+      "multiplier": 1.8,
+      "tracking_only": false,
+      "description": "Auction pressure: CPM ×1.8, so the same spend buys 44% fewer impressions, clicks and conversions."
+    },
+    {
+      "id": "A6",
+      "client_id": "lumen",
+      "platform": "google",
+      "metric": "roas",
+      "start": "2026-11-20",
+      "end": "2026-11-26",
+      "type": "roas_lift_new_pmax_creative",
+      "magnitude": 0.35,
+      "multiplier": 1.35,
+      "tracking_only": false,
+      "description": "Positive anomaly: new PMax creative lifts conversions and revenue 35% at unchanged spend."
+    }
+  ]
+}
