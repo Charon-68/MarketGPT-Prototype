@@ -309,3 +309,58 @@ Reduced motion follows the same code path as `?static`; I couldn't toggle the OS
 - the 0.002 CLS above;
 - mobile Lighthouse ≥90;
 - Safari and Firefox by hand.
+
+## 2026-12-10, session 3 continued (machine clock ~05:15): details pass (`feat/ui-details`)
+
+The motion pass went live first: Vercel served it about 60s after the push (9 `wm-letter` spans in the live HTML; the overview, select and KPIs checked on the live site).
+
+**Built** (full list in `docs/DESIGN.md` → "Details pass"):
+- Open Graph image and tags; generic on the portal and print routes, which are also `noindex`.
+- A shared ErrorState with retry on six views.
+- "Reset brand" with Undo.
+- Empty states with one next step each, and ⌘K can ask whatever was typed.
+- Larger landing CTAs.
+- Copilot status swap.
+- RollingNumber on KPI tiles.
+- A one-pass Verified sweep.
+- A time-based wake-up bar.
+
+**What broke / what I found:**
+- **⌘K's sr-only title and description sat outside `DialogContent`.** A stray "Command menu" h2 was always in the topbar, and the open dialog had no label. They are now inside the content. (The live check of the motion pass is where this showed up.)
+- **cmdk's "No match" text rendered next to the forced "Ask: …" item**, because forced items don't count. The empty text now shows only for queries too short to ask.
+- **RollingNumber's first version put the 0–9 strip in the DOM**, so `innerText` (and a copy of a KPI) read "₹0123456789…". The strip is now CSS generated content, and the visual columns are `select-none` and `aria-hidden`.
+- **Endless skeletons.** With the API down and no snapshot, the overview, advisor and report showed skeletons under the error forever. They now show the ErrorState alone. Alerts also claimed "No alerts" on error; it no longer does.
+- **The report dimmed itself with `opacity-60` while regenerating.** That is an ancestor opacity over glass tiles (a hard constraint), so it is now `aria-busy`, with the button saying "Regenerating…".
+- **Horizontal overflow on the overview at 375px**, already on `main`: the campaign-table grid cell had no `min-w-0`, so the table's minimum width pushed the page 224px wide. Fixed. The motion pass checked 375px on the landing and copilot, not the overview, so it missed this.
+- **CLS 0.002 → 0.**
+  - The trend tabs swapped from the lead-gen set to the revenue set once data arrived. Lumen's goal reads "Revenue", so the client record can't decide it. The tabs now wait for data behind a placeholder of the same size; a zero-width one first caused a wrap shift on mobile.
+  - The platform toggles reshuffled when the client list arrived; they now keep the canonical order (Meta, Google, TikTok).
+- **Exiting status lines piled up in the hidden browser pane** (no animation frames when hidden), and all of them were inside the live region. The animated lines are now `aria-hidden`, and an sr-only copy carries the announcement.
+- **The OG image's default font has one weight**, so the headline is regular, not bold. I left it rather than fetch a font at build time.
+
+**Measured** (local prod build against the local API; Lighthouse 12, simulated throttling):
+| Page | Desktop | Mobile |
+|---|---|---|
+| `/` | 98, CLS 0 | 77, CLS 0 |
+| `/workspace?client=lumen` | 93–96, CLS 0 | 70–73, CLS 0 |
+
+Accessibility: 100 on the landing; 94–95 on the workspace (the known Radix tabs `aria-controls` flag). Desktop meets ≥90. Mobile doesn't, for the reasons in the motion-pass entry (render-blocking CSS on the landing, data-bound LCP on the workspace); it's unchanged by this pass.
+
+**Checked in the browser** (prod build):
+- OG image (200, PNG, 1200×630) and tags on `/`, the portal and print;
+- date-range switch: 16 digit columns rolled with `will-change` set, then cleared;
+- the copilot status sequence and a single 600ms sweep on "Verified · 13/13";
+- brand reset → Undo restores Saffron; reset on defaults says so;
+- alerts empty state: "Show expected moves" → "Ask the copilot what changed" deep link, with one primary button;
+- ⌘K "Ask: “why did leads drop”";
+- API stopped:
+  - the snapshot plus the wake bar filling by time (27% at 12s);
+  - a platform filter with no snapshot shows ErrorState in 2.4s;
+  - API restarted → "Retrying…" → data, and the bar completes and leaves.
+- every page at 375px in dark and light with no overflow;
+- `?static`: status plain, sweep off;
+- print (no sky, no sweep, no odometer);
+- portal KPIs.
+- `screenshots.sh` re-run.
+
+A frame mid-roll couldn't be captured: the pane throttles timers when not focused. The roll is verified from DOM samples.
