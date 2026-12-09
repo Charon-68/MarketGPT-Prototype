@@ -3,7 +3,7 @@
  * Render instance is asleep) GET requests fall back to static JSON snapshots
  * bundled in /public/snapshots (ADR-015), so the demo never shows a blank screen.
  */
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL?.trim() || "http://localhost:8000").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(
