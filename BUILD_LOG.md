@@ -246,3 +246,66 @@ Reduced motion uses the same still-frame path as `?static`; I couldn't emulate t
 - Radix tabs used as switches point `aria-controls` at panels that are never rendered.
 - No velocity stretch on the tab lens, and no lens on toggle groups.
 - Safari and Firefox weren't tested by hand. They get the frosted fallback by construction (`-webkit-backdrop-filter`; refraction only on Chromium).
+
+## 2026-12-10, session 3 continued (machine clock ~04:55): motion pass (`feat/ui-motion`)
+
+**Built** under the "frequency of use" rule: the landing page moves, the workspace stays quick and quiet, and things used many times a minute barely move. Full write-up in `docs/DESIGN.md` → "Motion pass".
+- **Landing hero.**
+  - The h1 now ships at full opacity in the server HTML; the old entrance faded it in from 0.
+  - Wordmark letter reveal, first visit per session only.
+  - The hero recedes on scroll and the product frame grows to full width, both scroll-linked and eased.
+- **Holographic showcase card** on the landing: tilts ≤6°, with a sheen and a pointer glare. The idea comes from pokemon-cards-css (GPL-3.0); no code or assets were taken.
+- **Overlays** enter from scale 0.97 plus a fade; ⌘K fades with no zoom.
+- **Collapsibles** animate height to and from auto.
+- **Shake + `aria-invalid`** with written errors on the hex field, an oversized logo and a too-short question.
+- **Upload stepper** slides in the direction of travel.
+- **Tooltips:** `skipDelayDuration` set.
+- **Hit areas:** ≥24px on desktop and ≥44px on touch, using an invisible `::after`.
+- **"Connecting to the API…"** shows after 400ms without an answer.
+- **Theme switch:** only the starfield canvas fades.
+
+New tokens live in `globals.css` (`--ease-*`, `--dur-*`, `--stagger-letter`) and in `lib/motion.ts` (`EASE`, `DUR`, `STAGGER`). No new dependencies.
+
+**What broke / what I found:**
+- **No shadcn overlay entrance had ever run.** The components use `data-open:`/`data-closed:` variants, but Radix sets `data-state="open"`. So zoom-in-95 → 97 changed nothing until two `@custom-variant`s mapped both forms. Found by reading computed `animation-name: none` on an open select.
+- **Popover legibility.** With the entrances live, the fact popover's refraction showed the answer text behind it nearly crisp: the lens replaced the frost instead of adding to it. Floating glass now chains `blur() saturate()` and then the lens, and the fill went from 72% to 82%. Popovers, menus, selects and hover cards dropped the lens altogether (it was noise at that size); ⌘K and dialogs keep it.
+- **Layout shift on the overview, already on `main`.** Three causes:
+  - the page description was a `" "` placeholder that collapsed to 0px;
+  - the KPI skeleton was 150px against a 145px card;
+  - the trend skeleton lacked the legend row, and the platform skeleton was 192px against 230px.
+  Plus the SQL button appearing late. CLS went 0.065 → 0.002 on desktop and 0.121 → 0.002 on mobile. The remaining 0.002 is the trend tabs and platform toggles switching once the client list says revenue vs leads; left alone.
+- **The hidden browser pane** never fired `requestAnimationFrame`, so one sampling script hung until timeout. Re-sampled with timers.
+- **Mobile LCP on the landing.** Simulated throttling says 5.3s, but in a real browser the h1 is the LCP at first paint (LCP = FCP). With applied (devtools) throttling it's 2.6s for both, and the landing scores 88 (`main` built from the same commit: 83).
+
+**Measured** (local prod build against the local API; Lighthouse 12):
+| Page | Desktop | Mobile (simulated) | Mobile (devtools throttling) |
+|---|---|---|---|
+| `/` | 99, CLS 0 | 78–79 (`main` 78–81), CLS 0 | 88 (`main` 83) |
+| `/workspace?client=lumen` | 93–95, CLS 0.002 | 69–72, CLS 0.002 | 45 |
+
+Accessibility is 100 on the landing and 94–95 on the workspace (unchanged). Desktop meets the ≥90 bar on both pages. Mobile doesn't:
+- the landing is capped by 180KB of render-blocking CSS. Inlining it would add that to every page, so I didn't.
+- the workspace waits on API data before its largest paint, as on `main`.
+
+**Checked in the browser** (prod build):
+- composer shake, error text and `aria-invalid`;
+- select and popover entrances at 0.97 in 100ms, and ⌘K at scale 1 in 75ms;
+- fact chip → SQL popover;
+- upload stepper directions, both ways, sampled frame by frame;
+- the hex field error and shake;
+- touch hit areas (28px icons → 46px targets);
+- the starfield fading out, unmounting and fading back in;
+- light theme;
+- 375px landing and workspace with no overflow;
+- print view (no sky, "Verified" present) and portal;
+- "Connecting to the API…" against a listener that never answers, then the snapshot fallback 6s later;
+- `?static` with everything in its finished pose;
+- Lighthouse as above;
+- `screenshots.sh` re-run (finished states).
+
+Reduced motion follows the same code path as `?static`; I couldn't toggle the OS setting from the pane.
+
+**Not done:**
+- the 0.002 CLS above;
+- mobile Lighthouse ≥90;
+- Safari and Firefox by hand.

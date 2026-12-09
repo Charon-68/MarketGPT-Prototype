@@ -137,7 +137,7 @@ Recommended: keep the toggle. Light becomes "paper": no starfield, glass turns t
 ## As built (2026-12-10)
 - **Files:** `components/glass/{starfield.tsx, glass-light.tsx, refraction.ts, use-refraction.ts}`, `lib/motion.ts`, and the materials in `app/globals.css` (`glass-chrome`, `glass-data`, `glass-float`, `glass-specular`, `glass-refract-hover`, `glass-working`, `press`). They are Tailwind `@utility`s, so `dark:` and other variants work on them. Tiles override a fill through `--glass-fill-data` / `--glass-fill-chrome`, not with `bg-*`, which loses to the utility.
 - **Refraction where it runs:**
-  - ⌘K, dialogs, popovers, menus, selects and hover cards;
+  - ⌘K and dialogs (popovers, menus, selects and hover cards dropped it in the motion pass: see below);
   - the slider thumb while it is held;
   - KPI tiles on hover.
   It needs Chromium and a fine pointer. Elsewhere `-webkit-backdrop-filter` gives plain frost, and touch screens never build a lens.
@@ -148,6 +148,53 @@ Recommended: keep the toggle. Light becomes "paper": no starfield, glass turns t
   - a scroll-linked specular.
   All three are worth doing later, none needed for the demo.
 
+## Motion pass (`feat/ui-motion`, 2026-12-10)
+
+**The rule: frequency of use.** The more often something is used, the less it moves.
+- The landing page is seen once per visit, so it may be expressive.
+- The workspace is used for minutes at a time. It stays quick and quiet: ≤300ms, transform and opacity only, and nothing animates on a keyboard-initiated action.
+- Anything used many times a minute (chips, menus, tooltips, ⌘K) gets the least motion.
+
+**Tokens.** New CSS tokens sit next to the glass ones in `app/globals.css`:
+- `--ease-out` (0.22, 1, 0.36, 1) and `--ease-in-out` (0.65, 0, 0.35, 1);
+- `--dur-quick` 180ms, `--dur-collapse` 220ms, `--dur-shake` 360ms, `--dur-fade` 280ms, `--dur-letter` 320ms;
+- `--stagger-letter` 20ms.
+
+`lib/motion.ts` mirrors them for Motion as `EASE`, `DUR` and `STAGGER`, next to the existing `SPRING` presets. No new dependency.
+
+**Still frames.** `useStill()` (`lib/use-still.ts`) is true under reduced motion or `?static`. A boot script in `<head>` (`lib/motion-boot.ts`) marks `html.static-motion` before first paint. Every new effect has a finished pose that it shows under either condition, and the screenshots use it.
+
+**What was built:**
+- **Landing hero.**
+  - The h1 is in the server HTML at full opacity; the old opacity-0 entrance is gone, so the largest paint no longer waits for JavaScript.
+  - The wordmark letters rise in with a 20ms stagger (~500ms total). This runs on the first visit per session only (`sessionStorage`) and is skipped under `?static` or reduced motion.
+  - The hero recedes over the first 60vh of scroll (scale 1→0.94, lift 24px, eased in-out). The fade (to 0.4) is on the h1 and lede only, never on the glass badge.
+  - The product frame grows from scale 0.9 with a 28px radius to full size with 16px, scroll-linked. Both are pose-to-pose with eased interpolation, never linear.
+- **Holographic showcase card** (landing only, `components/landing/holo-card.tsx`).
+  - A recorded copilot answer with its verifier chip.
+  - It tilts at most 6°, with a brand-tone sheen and a glare that follows the pointer, and springs back flat with `SPRING.settle`.
+  - Fine pointer only; it is flat under `?static` and on touch.
+- **Overlays.** Popovers, menus, selects, hover cards, tooltips and dialogs enter from scale 0.97 plus a fade, in 100ms. ⌘K fades with no zoom (75ms).
+- **Collapsibles** animate height to and from `auto`:
+  - `interpolate-size: allow-keywords` is set on `:root`, but the keyframes use Radix's measured `--radix-collapsible-content-height`, so every browser animates, not only Chromium;
+  - they snap instantly under reduced motion.
+- **Shake** (`lib/shake.ts`, `animate-shake`): translateX 0, −10, 10, −6, 6, −3, 0px over 360ms.
+  - It is used on the settings hex field (on blur), an oversized logo and a too-short copilot question.
+  - Each case also sets `aria-invalid` with written error text, so the shake is never the only signal. It is off under reduced motion.
+- **Upload stepper.** Steps slide 16px plus a fade in the direction of travel (forward enters from the right, "Start over" from the left), 180ms each way.
+- **Tooltips.** `skipDelayDuration` is 400ms, so moving along a toolbar doesn't wait again.
+- **Hit areas.** `hit-area` adds an invisible `::after` that makes a control at least 24px on a fine pointer and 44px on touch. It is on icon buttons (topbar, sidebar trigger, send/stop), fact chips and the slider thumb (measured: 28px icons get 46px touch targets).
+- **Doherty.** If the API hasn't answered within 400ms, the topbar says "Connecting to the API…" until data or the snapshot fallback arrives.
+- **Theme switch.** Only the starfield canvas fades (280ms) and then unmounts. next-themes still suppresses every other transition, so there's no transition storm.
+
+**Fixed along the way:**
+- Every shadcn overlay entrance had silently never run. The classes are `data-open:` / `data-closed:`, but Radix marks state with `data-state`. Two `@custom-variant`s in `globals.css` now match both.
+- With the entrances live, a popover's refraction made the text behind it legible through the glass (the lens skipped the frost). Floating glass now chains frost and then the lens, and its fill went from 72% to 82%. Small floats (popovers, menus, selects, hover cards) dropped the lens and keep plain frost; it read as noise at that size. ⌘K and dialogs keep it.
+
+**Cut:** none of the requested items. Not attempted: shared-layout transitions between workspace pages (they would break the "no motion on frequent actions" rule).
+
 ## Credits
 
 Refraction technique: bilalgursen/liquid-glass (MIT) and the kube.io write-up on SVG displacement liquid glass. Interaction rules: Vercel Web Interface Guidelines, Emil Kowalski, Rauno Freiberg.
+
+Holographic card: the idea of a pointer-tracked sheen and glare comes from simeydotme/pokemon-cards-css. That project is GPL-3.0, so none of its code or assets are used here. This card is written from scratch with Motion springs and CSS gradients. Motion references named in the brief: Telha Clarke, Lassie and CoMinVi (the shrinking hero, the expanding frame and staging). Collapsible height animation: the CSS `interpolate-size` property, with Radix's measured height as the cross-browser path.
