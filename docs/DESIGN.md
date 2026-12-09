@@ -1,6 +1,24 @@
 # MarketGPT design brief: glass and space (UI polish pass)
 
-Status: **draft, waiting for a direction pick.** Nothing below is built yet.
+Status: **direction chosen: a blend** (the user asked for "good things from both"). Observatory is the base; the listed Orbit pieces are added on top.
+
+## Chosen: Observatory base + Orbit highlights
+
+| Area | Decision | From |
+|---|---|---|
+| Static chrome (sidebar, top bar, cards) | Rim-lit glass: translucent fill, hairline rim, inner highlight, specular sheen; no blur, no bend | Observatory |
+| Data surfaces | Near-opaque `--glass-fill-strong` | both |
+| Refraction | Moving and floating pieces: ⌘K, popovers/menus/selects, slider thumb while held. Plus **KPI tiles bend at the rim on hover** (one tile at a time, so still ≤ 3 layers) | Observatory + Orbit |
+| Starfield | Two depth layers with slow drift and scroll parallax; medium density (~1 star per 4,000 px², ¼ on mobile); soft twinkle | Orbit depth, Observatory restraint |
+| Cursor tracer | **Visible**: a short fading trail of star dust along the pointer path, nearby stars brighten and lean away 2–4px, then spring back | Orbit |
+| Specular | Follows the cursor on the hovered glass element and the open ⌘K panel; fixed top-left elsewhere | Observatory |
+| Springs | `bounce: 0` for chrome; lenses `bounce: 0.2` with a velocity stretch (the tab lens squashes along its travel, like a drop) | Orbit lenses |
+| Entrances | One 6px rise + fade, 30ms stagger, max 6, first load only | Observatory |
+| Brand | No nebula; brand colour only in active states, focus, copilot accent | Observatory |
+| Safety | Frame-time governor halves star count if frames run over 20ms | Orbit |
+| Agentic tiles | Rim light travels the border only while an agent task runs | both |
+
+Where the sections below disagree with this table, the table wins.
 
 ## What we're making
 
@@ -115,6 +133,20 @@ Recommended: keep the toggle. Light becomes "paper": no starfield, glass turns t
 - **Responsive:** desktop and 375px, no horizontal overflow.
 - **No regressions:** snapshot fallback, copilot streaming, verifier chips, client portal and print/PDF (plain).
 - **Landing footer:** keeps "concept build, not affiliated with YPoint Combinator".
+
+## As built (2026-12-10)
+- **Files:** `components/glass/{starfield.tsx, glass-light.tsx, refraction.ts, use-refraction.ts}`, `lib/motion.ts`, and the materials in `app/globals.css` (`glass-chrome`, `glass-data`, `glass-float`, `glass-specular`, `glass-refract-hover`, `glass-working`, `press`). They are Tailwind `@utility`s, so `dark:` and other variants work on them. Tiles override a fill through `--glass-fill-data` / `--glass-fill-chrome`, not with `bg-*`, which loses to the utility.
+- **Refraction where it runs:**
+  - ⌘K, dialogs, popovers, menus, selects and hover cards;
+  - the slider thumb while it is held;
+  - KPI tiles on hover.
+  It needs Chromium and a fine pointer. Elsewhere `-webkit-backdrop-filter` gives plain frost, and touch screens never build a lens.
+- **The main panel** is 62% space-dark over the sky, so stars stay visible but quiet behind the data. Full brightness shows only in the margins.
+- **Not built:**
+  - velocity stretch on the tab lens (it springs, `SPRING.lens`, bounce ≈0.2, and doesn't stretch);
+  - the ToggleGroup lens;
+  - a scroll-linked specular.
+  All three are worth doing later, none needed for the demo.
 
 ## Credits
 

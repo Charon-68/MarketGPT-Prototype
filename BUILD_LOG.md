@@ -196,3 +196,53 @@ The user chose a Google AI Studio (Gemini) key rather than an Anthropic one, so 
 - **Vercel, first build:** "No Next.js version detected". The Root Directory hadn't been set to `web`; the user fixed the setting.
 - **Vercel, second build:** the site loaded but showed "Could not load data". `NEXT_PUBLIC_API_URL` was saved as an empty string. Vercel shows a warning on `NEXT_PUBLIC_` names, which may be why. `?? localhost` only covers a missing value, so `API_URL` was `""` and every call went to the site's own `/api/...` (404). The snapshot fallback didn't help either, because it covers timeouts and network errors, not a 404 from the wrong host. Fix: a blank value counts as missing, and a Vercel build with no value uses the Render URL (`next.config.ts`). I checked it with a `VERCEL=1` build and a blank value, then on the live site.
 **Checked live:** overview (all API calls 200 and under 0.7s once awake); CORS from the Vercel origin; a recorded copilot answer; a live copilot answer (gemini-3.6-flash, 17.8s, 1/1 numbers verified); alerts, reports, advisor, data quality, evals, upload and settings; the client portal via a signed token; and the overview and portal at 375px with no horizontal overflow. Alerts and the report were blank for the first ~3s on a cold instance, then filled in.
+
+## 2026-12-10, session 3 continued: UI polish, glass and starfield (`feat/ui-glass`)
+**Plan:** I researched first: the liquid-glass reference repo (MIT, read but not installed; its rules say "install, never re-implement", and its packages are beta) and design-engineering practice (Vercel guidelines, Emil Kowalski, Rauno). `docs/DESIGN.md` set out two directions. The user said "pick good things from both", so the result is the quieter Observatory base with a few Orbit highlights. No new dependencies.
+**Built:**
+- A canvas starfield:
+  - two depth layers with drift and scroll parallax, seeded;
+  - a cursor tracer: nearby stars brighten and get pushed on a spring, with a fading dust trail;
+  - it pauses when the tab is hidden and has a frame-time governor;
+  - about a quarter of the density on touch screens;
+  - one still frame under reduced motion or `?static`;
+  - none in light mode or on the print report.
+- Rim-lit glass materials, a pointer-following specular light, and SVG-displacement refraction (our own implementation of the technique, credited).
+- Spring presets shared between CSS `linear()` easings and Motion.
+- Glass on:
+  - buttons (spring press), tabs (one glass lens that springs between triggers; no motion when switched from the keyboard), the switch (the knob stretches while pressed) and the slider (the thumb swells into a lens while held);
+  - menus, popovers, selects, dialogs and ⌘K;
+  - the sidebar and topbar, the KPI tiles, alert tiles, and the copilot composer, whose rim carries a travelling light only while an answer runs.
+- In dark mode the landing hero dropped its grid and most of the purple glow, and the headline is a single tint now.
+**Broke / found:**
+- **⌘K threw on open, and it was already broken on `main`.** `CommandDialog` never wrapped its children in cmdk's `<Command>` root, so the input had no store ("reading 'subscribe'"). It was fixed in `components/ui/command.tsx`. The live site has the bug until this merges.
+- **Mounting the starfield** (it calls `usePathname()`) at the root without `<Suspense>` blocked prerendering under Cache Components. The dev overlay caught it before a build did.
+- **The React Compiler lint** rejected mutating a ref or context value in event handlers (8 errors). Fixed with a module-level `setRef` helper and state instead of a ref for "was this a keyboard change".
+- **A KPI tile's `dark:bg-*` lost to the `glass-data` utility.** Fills are now CSS variables.
+- **Bright stars twinkled behind answer text.** The main panel now dims the sky (62% space-dark).
+**Measured:** Lighthouse on the overview against a baseline build of `main`, both against the same local API:
+- desktop: performance 93–97 (`main` 97), accessibility 95 (`main` 88);
+- throttled mobile: performance 67–68 (`main` 64–70), total blocking time 230–270ms (`main` 310–460ms).
+
+The mobile score is capped by LCP, about 6.7s on both builds, because the overview waits for API data before painting. That's not a glass cost. The first glass run scored 48, a cold-start outlier that didn't reproduce.
+
+Accessibility fixes made along the way:
+- the dimmed date-range text was at 3.9:1; it now uses muted colour, not opacity;
+- the decorative sparklines were focusable inside `aria-hidden`.
+
+Measured contrast: muted text is 6.8–7.2:1 on every glass surface and body text is ≥17:1. The one exception is a single 1–2px star pixel landing exactly under a glyph, where contrast drops for that pixel.
+
+Checked:
+- tsc, lint (0 errors; 2 warnings, both already on `main`) and the build;
+- desktop and 375px with no horizontal overflow, light and dark, and `?static`;
+- the print report (plain, no sky) and the client portal;
+- a recorded copilot answer streaming with the rim on, then "Verified 13/13";
+- ⌘K with refraction.
+
+Reduced motion uses the same still-frame path as `?static`; I couldn't emulate the OS setting in the browser pane.
+
+**Not done / still open:**
+- Layout shift 0.06 on the overview (the campaign row moves when data lands). It's the same on `main`, so it's left alone.
+- Radix tabs used as switches point `aria-controls` at panels that are never rendered.
+- No velocity stretch on the tab lens, and no lens on toggle groups.
+- Safari and Firefox weren't tested by hand. They get the frosted fallback by construction (`-webkit-backdrop-filter`; refraction only on Chromium).
