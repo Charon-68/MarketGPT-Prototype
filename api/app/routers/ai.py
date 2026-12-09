@@ -81,6 +81,8 @@ def copilot_stream(body: CopilotRequest, request: Request) -> StreamingResponse:
             payload = copilot.run(body.question, body.client_id, q.put, history=body.history,
                                   force_live=body.force_live)
             q.put({"type": "final", "payload": payload})
+        except llm.QuotaExhausted as e:
+            q.put({"type": "error", "message": str(e), "code": "llm_quota"})
         except llm.LLMUnavailable as e:
             q.put({"type": "error", "message": str(e), "code": "llm_unavailable"})
         except Exception as e:  # noqa: BLE001 - report any failure to the client as an event

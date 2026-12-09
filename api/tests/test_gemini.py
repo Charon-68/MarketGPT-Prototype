@@ -134,3 +134,37 @@ def test_report_and_explanations_on_gemini(fake, tmp_path):
 def test_gemini_2_uses_a_thinking_budget():
     assert gemini._thinking("gemini-2.5-flash", "medium").thinking_budget == 4096
     assert gemini._thinking("gemini-3.8-flash", "high").thinking_level.value == "HIGH"
+
+
+def _quota_error(daily: bool = False):
+    from google.genai import errors
+    msg = ("Generate content requests per day limit exceeded on Free Tier." if daily
+           else "Generate content requests per minute limit exceeded on Free Tier. Please retry in 16.9s.")
+    return errors.ClientError(429, {"error": {"code": 429, "message": msg, "status": "RESOURCE_EXHAUSTED"}})
+
+
+def test_quota_on_main_model_is_served_by_fallback(fake, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_fallback_model", "gemini-3.5-flash")
+    real = fake.generate_content
+
+    def limited(*, model, contents, config):
+        if model == "gemini-3.8-flash":
+            raise _quota_error()
+        return real(model=model, contents=contents, config=config)
+
+    monkeypatch.setattr(fake, "generate_content", limited)
+    out = copilot.run("Compare ROAS by platform", "kora", lambda _e: None)
+    assert out["verification"]["status"] == "verified"
+    # first turn moved to the fallback; the follow-up turn stays on the model that signed it
+    assert [c["model"] for c in fake.calls] == ["gemini-3.5-flash", "gemini-3.5-flash"]
+
+
+def test_quota_on_both_models_is_a_clean_error(fake, monkeypatch):
+    monkeypatch.setattr(settings, "gemini_fallback_model", "gemini-3.5-flash")
+
+    def limited(**_kw):
+        raise _quota_error(daily=True)
+
+    monkeypatch.setattr(fake, "generate_content", limited)
+    with pytest.raises(llm.QuotaExhausted, match="daily request quota"):
+        copilot.run("Compare ROAS by platform", "kora", lambda _e: None)

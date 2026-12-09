@@ -45,6 +45,10 @@ class LLMUnavailable(RuntimeError):
     """No API key configured, or the daily cap is reached."""
 
 
+class QuotaExhausted(LLMUnavailable):
+    """The provider refused for quota (Gemini free tier: a few requests per minute, ~20 per day per model)."""
+
+
 class RateLimited(RuntimeError):
     pass
 
@@ -207,12 +211,14 @@ def _record(task: str, model: str, prompt_version: str, call: Any) -> Any:
     t0 = time.perf_counter()
     try:
         resp = call()
-    except (anthropic.APIError, gemini.APIError) as e:
+    except (anthropic.APIError, gemini.APIError, gemini.QuotaExceeded) as e:
         telemetry.add(CallRecord(
             ts=datetime.now(UTC).isoformat(), task=task, model=model, input_tokens=0, output_tokens=0,
             cache_read_tokens=0, cache_write_tokens=0, latency_ms=int((time.perf_counter() - t0) * 1000),
             cost_usd=0.0, stop_reason=None, prompt_version=prompt_version, ok=False, error=type(e).__name__,
         ))
+        if isinstance(e, gemini.QuotaExceeded):
+            raise QuotaExhausted(str(e)) from e
         raise
     u = resp.usage
     served_by = resp.model or model

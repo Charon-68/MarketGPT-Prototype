@@ -27,6 +27,22 @@ from google.genai import errors, types
 from app.config import settings
 
 APIError = errors.APIError
+
+
+class QuotaExceeded(RuntimeError):
+    """HTTP 429 from Google on the main and fallback models (free tier: per-minute and per-day caps)."""
+
+
+def _is_quota(e: Exception) -> bool:
+    return isinstance(e, errors.ClientError) and getattr(e, "code", None) == 429
+
+
+def _quota_message(e: Exception) -> str:
+    daily = "per day" in str(e).lower() or "PerDay" in str(e)
+    m = re.search(r"retry in ([\d.]+)s", str(e), re.IGNORECASE)
+    wait = "" if daily or not m else f", retry in {float(m.group(1)):.0f}s"
+    return ("Gemini daily request quota used up (HTTP 429 RESOURCE_EXHAUSTED, per day)" if daily
+            else f"Gemini per-minute request limit reached (HTTP 429 RESOURCE_EXHAUSTED{wait})")
 # Worth serving from the fallback model: overloaded (5xx after retries), timed out, or unreachable.
 TRANSIENT = (errors.ServerError, httpx.TimeoutException, httpx2.TimeoutException,
              httpx.ConnectError, httpx2.ConnectError)
@@ -44,6 +60,7 @@ class Block:
     input: dict[str, Any] | None = None
     call_id: str | None = None  # Gemini's own function-call id, if it sent one
     raw: Any = field(default=None, repr=False)  # the original Part, echoed back unchanged
+    model: str | None = None  # the model that wrote it: later turns must go back to the same model
 
 
 @dataclass
@@ -72,7 +89,9 @@ def client() -> genai.Client:
         # Retries 408/429/5xx and timeouts with backoff; Gemini returns 503 "high demand" spikes, and an
         # overloaded model can also just hang, so each attempt is capped at 45s.
         _client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(
-            timeout=45_000, retry_options=types.HttpRetryOptions(attempts=3, initial_delay=1.0, max_delay=8.0)))
+            timeout=45_000, retry_options=types.HttpRetryOptions(
+                # Not 429: a quota needs ~a minute (or a day), so go straight to the fallback model.
+                attempts=3, initial_delay=1.0, max_delay=8.0, http_status_codes=[408, 500, 502, 503, 504])))
     return _client
 
 
@@ -145,6 +164,8 @@ def _from_response(resp: types.GenerateContentResponse, model: str, json_mode: b
                                 input=dict(fc.args or {}), call_id=fc.id, raw=p))
         elif p.text is not None:
             blocks.append(Block(type="text", text=p.text, raw=p))
+    for b in blocks:
+        b.model = model
     if json_mode:  # some models wrap JSON in a fence even when asked not to
         for b in blocks:
             if b.type == "text" and b.text and (m := _FENCE.match(b.text)):
@@ -174,6 +195,10 @@ def _from_response(resp: types.GenerateContentResponse, model: str, json_mode: b
 
 def create(*, system: str, messages: list[dict[str, Any]], effort: str, tools: list[dict[str, Any]] | None,
            output_schema: dict[str, Any] | None, max_tokens: int, model: str) -> Response:
+    # A conversation stays on the model that started it (thought signatures are model-bound),
+    # including when its first turn was served by the fallback model.
+    model = next((b.model for m in messages if m["role"] == "assistant" and isinstance(m["content"], list)
+                  for b in m["content"] if isinstance(b, Block) and b.model), model)
     config = types.GenerateContentConfig(
         system_instruction=system,
         max_output_tokens=max_tokens,
@@ -190,12 +215,22 @@ def create(*, system: str, messages: list[dict[str, Any]], effort: str, tools: l
     contents = _to_contents(messages)
     try:
         resp = client().models.generate_content(model=model, contents=contents, config=config)
-    except TRANSIENT:
-        # Still overloaded after retries: serve this turn from the fallback model, like the Claude
-        # path's server-side fallback. Not mid-conversation: thought signatures are tied to a model.
+    except (*TRANSIENT, errors.ClientError) as e:
+        # Overloaded, hung or over quota after retries: serve this turn from the fallback model (quotas
+        # are per model), like the Claude path's server-side fallback. Not mid-conversation: thought
+        # signatures are tied to a model.
+        if isinstance(e, errors.ClientError) and not _is_quota(e):
+            raise
         fallback = settings.gemini_fallback_model
         if not fallback or fallback == model or any(c.role == "model" for c in contents):
+            if _is_quota(e):
+                raise QuotaExceeded(_quota_message(e)) from e
             raise
-        resp = client().models.generate_content(model=fallback, contents=contents, config=config)
+        try:
+            resp = client().models.generate_content(model=fallback, contents=contents, config=config)
+        except errors.ClientError as e2:
+            if _is_quota(e2):
+                raise QuotaExceeded(_quota_message(e2)) from e2
+            raise
         model = fallback
     return _from_response(resp, model, json_mode=bool(output_schema))
