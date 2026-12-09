@@ -1,0 +1,92 @@
+"use client";
+
+import { AlertCircle, Bot, FileText } from "lucide-react";
+
+import { PageHeader } from "@/components/app/page-header";
+import { ScopedLink } from "@/components/app/scoped-link";
+import { SqlSheet } from "@/components/app/sql-sheet";
+import { KpiCard } from "@/components/kpi/kpi-card";
+import { CampaignTable } from "@/components/overview/campaign-table";
+import { PacingCard } from "@/components/overview/pacing-card";
+import { PlatformCompare } from "@/components/overview/platform-compare";
+import { TrendChart } from "@/components/overview/trend-chart";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useCurrentClient, useScoped } from "@/hooks/use-api";
+import { PRESET_LABEL, useScope } from "@/hooks/use-scope";
+import { formatRange } from "@/lib/format";
+import type { Overview } from "@/lib/types";
+
+const REVENUE_KPIS = ["spend", "revenue", "roas", "conversions", "cpa", "ctr"];
+const LEAD_KPIS = ["spend", "conversions", "cpa", "cvr", "ctr", "cpc"];
+
+export function OverviewView() {
+  const { preset } = useScope();
+  const client = useCurrentClient();
+  const { data, isLoading, error } = useScoped<Overview>("/api/overview");
+  const hasRevenue = (client?.goal ?? "").toLowerCase().includes("roas") || (data?.kpis.find((k) => k.metric === "revenue")?.value ?? 0) > 0;
+  const keys = hasRevenue ? REVENUE_KPIS : LEAD_KPIS;
+  const kpis = keys.map((k) => data?.kpis.find((x) => x.metric === k)).filter(Boolean);
+
+  return (
+    <div className="mx-auto max-w-[1400px]">
+      <PageHeader
+        eyebrow={client ? `${client.name} · ${client.goal}` : "Overview"}
+        title="Performance overview"
+        description={
+          data ? (
+            <>
+              {PRESET_LABEL[preset]} · {formatRange(data.range)}
+              {data.compare_range && <span className="opacity-70"> · compared with {formatRange(data.compare_range)}</span>}
+            </>
+          ) : (
+            " "
+          )
+        }
+        actions={
+          <>
+            <SqlSheet sql={data?.sql} />
+            <Button variant="outline" size="sm" asChild>
+              <ScopedLink href="/workspace/reports">
+                <FileText /> Weekly report
+              </ScopedLink>
+            </Button>
+            <Button size="sm" asChild>
+              <ScopedLink href="/workspace/copilot">
+                <Bot /> Ask the copilot
+              </ScopedLink>
+            </Button>
+          </>
+        }
+      />
+
+      {error && (
+        <Card className="mb-6 flex-row items-center gap-3 border-[var(--critical)]/40 p-4 text-sm">
+          <AlertCircle className="size-4 text-[var(--critical)]" />
+          Could not load data: {(error as Error).message}
+        </Card>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {isLoading || !data
+          ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[150px] rounded-xl" />)
+          : kpis.map((k, i) => <KpiCard key={k!.metric} kpi={k!} currency={data.currency} index={i} />)}
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <TrendChart hasRevenue={hasRevenue} />
+        </div>
+        <PlatformCompare hasRevenue={hasRevenue} />
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <CampaignTable hasRevenue={hasRevenue} />
+        </div>
+        <PacingCard />
+      </div>
+    </div>
+  );
+}

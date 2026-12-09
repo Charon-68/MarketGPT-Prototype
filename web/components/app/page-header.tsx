@@ -1,0 +1,38 @@
+import { cn } from "@/lib/utils";
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+  className,
+  eyebrow,
+}: {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  className?: string;
+  eyebrow?: React.ReactNode;
+}) {
+  return (
+    <div className={cn("mb-6 flex flex-wrap items-end justify-between gap-4", className)}>
+      <div className="min-w-0">
+        {eyebrow && <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">{eyebrow}</div>}
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {description && <p className="text-muted-foreground mt-1 text-sm">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function SectionTitle({ children, hint, right }: { children: React.ReactNode; hint?: React.ReactNode; right?: React.ReactNode }) {
+  return (
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <div>
+        <h2 className="text-sm font-semibold">{children}</h2>
+        {hint && <p className="text-muted-foreground text-xs">{hint}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
