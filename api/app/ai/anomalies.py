@@ -170,7 +170,9 @@ def detect_all() -> list[dict[str, Any]]:
                     a["data_issue"] = (f"{len(issue)} source row(s) were rejected on this date during "
                                        "ingestion, so this move may be a data gap rather than performance.")
                 ev = _event_for(client_id, a["start"], a["end"])
-                if ev and metric in ("spend", "cpm", "conversions"):
+                # Only the *surge* a promotion causes is expected; a conversions drop during a
+                # promotion is still news (it is usually tracking, not the promo).
+                if ev and metric in ("spend", "cpm", "conversions") and a["direction"] == "up":
                     a.update(expected=True, event=ev, severity="info", severity_rank=0)
                 alerts.append(a)
     alerts.sort(key=lambda a: (a["end"], a["severity_rank"], abs(a["z_max"])), reverse=True)

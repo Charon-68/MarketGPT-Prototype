@@ -123,7 +123,8 @@ The agency workspace is open. The client portal at `/portal/[token]` uses a sign
   6. a promotions calendar (Diwali, BFCM) that marks spend/CPM/conversion surges as *expected*;
   7. a link to ingestion rejects, so a move on a day with rejected rows is labelled as a likely data gap.
 - **Why:** the first version found 4 of 6 injected anomalies and raised 60 alerts, so an account manager would have stopped reading them. Each rule targets one measured failure: A5 needed scores before day 42; A6 (a +35% ROAS lift) is never above 4.2 on any single day; most false alarms were planned promotions or noise on low lead volumes.
-- **Result** (`evals/anomaly_eval.py`, scored against the generator's ground truth): recall 6/6, precision 0.73, 15 alerts in the feed plus 2 labelled as data gaps. A regression test enforces recall = 1 and precision ≥ 0.6.
+- **Result** (`evals/anomaly_eval.py`, scored against the generator's ground truth): recall 6/6, precision 0.73, 15 alerts in the feed plus 2 labelled as data gaps.
+- **Amendment (same day):** only *upward* spend/CPM/conversion moves inside a promotion are marked expected. A conversions drop during a promotion is usually tracking, so it stays in the feed. Precision 0.73 → 0.76, 17 alerts. A regression test enforces recall = 1 and precision ≥ 0.6.
 
 ## ADR-023: Budget advisor uses partial pooling and a no-harm gate
 - **Decision:**

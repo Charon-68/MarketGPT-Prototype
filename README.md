@@ -12,7 +12,7 @@ An agency running Meta, Google and TikTok for a dozen clients spends its Mondays
 ## Measured, not claimed
 | What | Result | How it's measured |
 |---|---|---|
-| Anomaly detection | **recall 6/6, precision 0.73** | `api/evals/anomaly_eval.py` vs 6 injected anomalies (pixel break, budget cap removed, creative fatigue, tracking outage, auction pressure, a positive ROAS lift) |
+| Anomaly detection | **recall 6/6, precision 0.76** | `api/evals/anomaly_eval.py` vs 6 injected anomalies (pixel break, budget cap removed, creative fatigue, tracking outage, auction pressure, a positive ROAS lift) |
 | Budget advisor | **elasticity MAE 0.074** (0.195 before partial pooling), 90% CI coverage 0.9, **0 harmful recommendations** (2 before) | `api/evals/advisor_eval.py`: fitted response curves vs the generator's true `a·spend^b`; proposed moves scored on the true curves |
 | Copilot | 41-case golden set (lookup, ratio, comparison, ranking, trend, dates, ambiguity, out of scope, prompt injection, fabrication traps) | `api/evals/run.py`; gold answers come from SQL, grading is deterministic. Runs once an API key is configured |
 | Tests | 145 passing | `make test` |
