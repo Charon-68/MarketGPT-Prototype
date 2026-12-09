@@ -13,6 +13,20 @@ from app.pipeline.build import build
 from app.pipeline.generate import generate
 
 
+@pytest.fixture(autouse=True)
+def _no_real_llm(monkeypatch):
+    """Tests never reach a real LLM, even when api/.env holds a key. Tests that exercise
+    the LLM path set a fake key and a mocked transport themselves."""
+    from app.ai import gemini, llm
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", None)
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    monkeypatch.setattr(settings, "llm_provider", "auto")
+    monkeypatch.setattr(llm, "_client", None)
+    monkeypatch.setattr(gemini, "_client", None)
+
+
 @pytest.fixture(scope="session")
 def gen():
     return generate()

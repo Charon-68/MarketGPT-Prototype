@@ -27,7 +27,7 @@ You are continuing a one-day build of **MarketGPT (concept build)**: an AI marke
 | Monorepo | `web/` (Next.js), `api/` (Python), `data/` (generated raw + warehouse), `docs/` |
 | Frontend | Next.js 15 App Router, TypeScript, Tailwind v4, shadcn/ui, shadcn charts (Recharts), Motion, cmdk, sonner, TanStack Query, nuqs. Package manager: **pnpm** |
 | Backend | Python 3.12+ (local is 3.13), **uv** for deps, FastAPI, Pydantic v2, DuckDB, pandas, numpy, sqlglot, rapidfuzz, scipy, anthropic SDK, pytest |
-| LLM | Anthropic API, **`claude-opus-5-5`**, adaptive thinking (`effort: "low"` for chat, `"medium"` for the report), `tool_choice: auto` + `strict: true` tools (forced tool_choice returns 400 on Opus 5.5), `output_config.format` / `messages.parse` for structured outputs, prompt caching on the system prompt + tools, server-side refusal fallback (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`). Use `claude-haiku-5-5` only for the optional LLM judge. Key via `ANTHROPIC_API_KEY` |
+| LLM | **Gemini since ADR-024**: Google AI Studio key in `GEMINI_API_KEY`, model `gemini-3.6-flash` (fallback `gemini-3.5-flash`), via `app/ai/gemini.py`, an adapter behind `llm.create`. The original Anthropic path below still works with `LLM_PROVIDER=anthropic`: Anthropic API, **`claude-opus-5-5`**, adaptive thinking (`effort: "low"` for chat, `"medium"` for the report), `tool_choice: auto` + `strict: true` tools (forced tool_choice returns 400 on Opus 5.5), `output_config.format` / `messages.parse` for structured outputs, prompt caching on the system prompt + tools, server-side refusal fallback (`betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"`). Use `claude-haiku-5-5` only for the optional LLM judge. Key via `ANTHROPIC_API_KEY` |
 | Hosting (free) | **Web on Vercel Hobby** (private GitHub repo). **API on Render free web service** (Docker, private repo). Render free instances sleep after ~15 min idle, so: (1) warm `/health` before demos, (2) frontend ships static JSON snapshots as a fallback, (3) DEMO_MODE serves recorded AI answers. Check free-tier terms at deploy time; fallback is Hugging Face Spaces (Docker) or Koyeb |
 | Data | DuckDB file `data/warehouse.duckdb`, built by `make data` (deterministic, seed 42). In production, the Docker build runs the pipeline and the file is read-only |
 
@@ -41,7 +41,7 @@ You are continuing a one-day build of **MarketGPT (concept build)**: an AI marke
 - pandas is 3.x, numpy 2.5, duckdb 2.0, fastapi 0.166.
 
 ## Open items needing the user
-- [ ] **Anthropic API key.** A Claude *Team* (claude.ai) subscription doesn't include API credits; the key must come from the Claude Console (console.anthropic.com) with API billing. The user puts it in `api/.env` as `ANTHROPIC_API_KEY=…` and later in Render's environment settings.
+- [x] **LLM key.** The user chose a Google AI Studio (Gemini) key, not Anthropic (ADR-024). It is in `api/.env` as `GEMINI_API_KEY`; it still has to go into Render's environment settings.
 - [ ] **Private GitHub repo.** Create one only when the user says so (`gh repo create <name> --private --source . --push`).
 - [ ] **Vercel + Render accounts** connected to GitHub (the user does this in the browser).
 - [ ] The internship listing text was never pasted. Some claims are still unverified (see PLAN.md §1).

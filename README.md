@@ -39,7 +39,7 @@ flowchart LR
   SEM --> API["FastAPI"]
   WH --> ENG["Deterministic engines<br/>anomalies (robust z + shift)<br/>advisor (pooled log-log)"]
   ENG --> API
-  API <--> LLM["Claude Opus 5.5<br/>strict tools · structured output<br/>fact placeholders"]
+  API <--> LLM["Gemini 3.6 Flash (or Claude)<br/>validated tools · structured output<br/>fact placeholders"]
   LLM --> VER["Verifier<br/>binding + numeral check"]
   VER --> API
   API --> WEB["Next.js 16<br/>workspace · portal · report"]
@@ -54,7 +54,7 @@ make install   # uv sync + pnpm install
 make data      # deterministic synthetic data + warehouse (seed 42, ~3s)
 make dev       # API on :8000, web on :3000
 ```
-Open http://localhost:3000. Everything works without an API key: reports fall back to a deterministic template, and the copilot replays recorded answers in demo mode. For live AI, put `ANTHROPIC_API_KEY=…` in `api/.env`.
+Open http://localhost:3000. Everything works without an API key: reports fall back to a deterministic template, and the copilot replays recorded answers in demo mode. For live AI, put `GEMINI_API_KEY=…` (from Google AI Studio) in `api/.env`. The original Claude path still works with `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` ([ADR-024](docs/DECISIONS.md)).
 
 ```bash
 make test      # pytest (147)

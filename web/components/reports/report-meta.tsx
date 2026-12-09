@@ -52,7 +52,7 @@ export function ModeBadge({ report, className }: { report: Pick<Report, "mode" |
       </TooltipTrigger>
       <TooltipContent className="max-w-xs">
         {ai
-          ? "Claude chose the wording; it never wrote a digit. Every number is a fact placeholder filled from SQL results."
+          ? "The model chose the wording; it never wrote a digit. Every number is a fact placeholder filled from SQL results."
           : "No AI model is configured, so a deterministic template wrote this report. Every number is still bound to a warehouse fact."}
       </TooltipContent>
     </Tooltip>

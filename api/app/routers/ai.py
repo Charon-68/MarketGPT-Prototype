@@ -135,7 +135,7 @@ def get_report(client: str, refresh: bool = False, request: Request = None) -> d
 
 @router.get("/ai/telemetry")
 def ai_telemetry() -> dict[str, Any]:
-    return {**llm.telemetry.summary(), "model": settings.llm_model, "live_available": llm.available(),
+    return {**llm.telemetry.summary(), "provider": settings.provider, "model": settings.active_model, "live_available": llm.available(),
             "demo_mode": settings.demo_mode, "prompt_versions": active_versions()}
 
 

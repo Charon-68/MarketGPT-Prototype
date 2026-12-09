@@ -45,5 +45,5 @@ def health() -> dict:
         "demo_mode": settings.demo_mode,
         "warehouse_built": settings.warehouse_path.exists(),
         "llm_configured": llm.available(),
-        "model": settings.llm_model,
+        "provider": settings.provider, "model": settings.active_model,
     }

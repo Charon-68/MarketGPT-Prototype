@@ -16,8 +16,8 @@ Paste this to the new Claude session:
 - **Offline fallback:** 152 static API snapshots in `web/public/snapshots` (regenerate with `cd web && pnpm snapshots` while the API runs). GETs time out after 6s and fall back to the snapshot while a ping wakes the API (`web/lib/api.ts`).
 
 ## Waiting on the user
-1. **Hosting.** The user is connecting Render (Blueprint from `render.yaml`) and then Vercel (root `web`, env `NEXT_PUBLIC_API_URL` = the Render URL, no trailing slash). The full click-by-click steps were given in chat. Render first, because Vercel needs the API URL at build time.
-2. **`ANTHROPIC_API_KEY`**, from console.anthropic.com. Locally it goes in `api/.env`; on Render, in Environment. It is not provided yet.
+1. **Hosting.** The user is connecting Render (Blueprint from `render.yaml`) and then Vercel (root `web`, env `NEXT_PUBLIC_API_URL` = the Render URL, no trailing slash). The full click-by-click steps were given in chat. Render first, because Vercel needs the API URL at build time. `render.yaml` already sets `LLM_PROVIDER=gemini` and `GEMINI_MODEL`; Render will prompt for `GEMINI_API_KEY` and `ALLOWED_ORIGINS`.
+2. **LLM key: done locally.** The user chose **Gemini** (Google AI Studio key, ADR-024). It is in `api/.env` as `GEMINI_API_KEY` (gitignored). It still has to go into Render's Environment as `GEMINI_API_KEY`.
 
 ## Next steps (in order)
 1. **When the URLs arrive:**
@@ -40,6 +40,8 @@ Everything that needs the key (live copilot, the AI-written report, LLM column m
 - git is 2.15: use `git checkout -b`; there is no `switch` and no `branch --show-current`. Commits use Conventional Commits with the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, on feature branches merged with `--no-ff`. Before every push, run `gh repo view Charon-68/MarketGPT-Prototype --json visibility` and confirm it is PRIVATE.
 - The dev servers are defined in `.claude/launch.json` (`api` on :8000, `web` on :3000). The API runs without `--reload`, so restart it after backend changes.
 - Next.js 16 has Cache Components on, so URL-reading hooks must sit inside Suspense.
-- Load the `claude-api` skill before touching LLM code (the anthropic SDK is 2.x, and it uses `httpx2`, not `httpx`).
+- The LLM is Gemini via `app/ai/gemini.py` (google-genai 3.8), an adapter behind `llm.create` (ADR-024). Model turns must be echoed back with their thought signatures; the adapter keeps the original Parts. `gemini-3.8-flash` was badly overloaded on build day, so the default is `gemini-3.6-flash`, with fallback `gemini-3.5-flash`.
+- Tests never touch a real key: an autouse fixture in `tests/conftest.py` clears both keys.
+- For the optional Claude path, load the `claude-api` skill first (the anthropic SDK is 2.x and uses `httpx2`).
 - Screenshots: `web/scripts/screenshots.sh` needs a `next start` build (no dev badge). Locally the API's CORS only allows :3000, so use the `api-shots` (:8001) + `web-prod` (:3005) entries in `.claude/launch.json` and build with `NEXT_PUBLIC_API_URL=http://localhost:8001`. `?static` on any URL skips animations.
 - No local Docker. The Dockerfile's steps were rehearsed outside Docker and work.

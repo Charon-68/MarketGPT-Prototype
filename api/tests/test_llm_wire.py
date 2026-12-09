@@ -65,6 +65,7 @@ class FakeClaude:
 def fake(monkeypatch, tmp_path):
     claude = FakeClaude()
     monkeypatch.setattr(settings, "anthropic_api_key", "sk-test-not-real")
+    monkeypatch.setattr(settings, "llm_provider", "anthropic")
     monkeypatch.setattr(settings, "demo_mode", False)
     monkeypatch.setattr(llm, "_client", anthropic.Anthropic(
         api_key="sk-test-not-real", http_client=httpx2.Client(transport=httpx2.MockTransport(claude))))

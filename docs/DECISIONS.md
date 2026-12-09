@@ -134,3 +134,17 @@ The agency workspace is open. The client portal at `/portal/[token]` uses a sign
   - A reallocation is recommended only if it improves the outcome in at least 80% of posterior draws. Otherwise the advisor says "hold and run a holdout test".
 - **Why:** unpooled log-log fits were badly confounded. Spend rises in promotions, when conversion rate rises too, so the fits gave b of 1.21 and 1.27 where the truth was 0.75 and 0.80. On the generator's true curves, 2 of 4 clients' recommendations would have *lost* conversions.
 - **Result** (`evals/advisor_eval.py`): elasticity MAE 0.195 → 0.074; 90% interval coverage 0.9; 0 harmful recommendations, against 2 before. Recommended moves capture 65–103% of what an oracle using the true curves would gain.
+
+## ADR-024: Gemini as the LLM provider, behind the same interface
+- **Decision:** the live LLM is Google's **`gemini-3.6-flash`** (Google AI Studio key in `GEMINI_API_KEY`), falling back to `gemini-3.5-flash` when Google returns "high demand" 503s or hangs after retries. `gemini-3.8-flash` is newer at the same price, but on build day it took 19s to answer "ok" and over 5 minutes on a copilot question, against 1.5s and 4.5s for 3.6. `app/ai/gemini.py` is an adapter: it takes the Anthropic-shaped request `llm.create` already builds and returns an Anthropic-shaped response, so the copilot loop, report, anomaly explainer, column mapper, verifier and evals are unchanged. The Claude path is kept and selected with `LLM_PROVIDER=anthropic`. This supersedes ADR-017's provider choice; the rest of ADR-017 (tools, structured output, effort per task, telemetry) carries over.
+- **Why:** the user has a Google AI Studio key; a Claude Team subscription doesn't include API credits. Swapping at the adapter boundary keeps the trust design (the model chooses queries, SQL computes, the verifier checks) independent of the vendor, which is itself worth showing.
+- **Mapping:**
+  - `strict: true` tools → function declarations with `parameters_json_schema` and calling mode `VALIDATED`;
+  - `output_config.format` → `response_mime_type=application/json` + `response_json_schema`;
+  - effort low/medium → `thinking_level` LOW/MEDIUM (a token budget on Gemini 2.x);
+  - Claude's refusal fallback → a fallback *model* on overload;
+  - safety finish reasons → `stop_reason: "refusal"`.
+- **Thought signatures:** Gemini attaches them to model turns and rejects a later request that drops them, so every model turn is echoed back from its original Parts. The fallback model is used only on a conversation's first turn, because signatures are tied to one model.
+- **Trade-offs:** there is no prompt-cache breakpoint. Gemini caches implicitly, and telemetry still reports cached tokens. Free-tier AI Studio keys may let Google use prompts to improve its products; the data here is synthetic. Costs use the paid Standard-tier prices (Flash prices double on 2027-01-01) and are $0 on a free-tier key.
+- **Tests:** `tests/test_gemini.py` (fake client: round trip, signature echo, refusal, report, explainer); a conftest fixture keeps every test off real keys.
+

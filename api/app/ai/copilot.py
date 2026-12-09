@@ -212,7 +212,7 @@ def _finalize(question: str, client: dict[str, Any], final: dict[str, Any], ctx:
         "verification": v.to_dict(),
         "currency": ctx.currency,
         "prompt_version": version,
-        "model": settings.llm_model,
+        "model": settings.active_model,
         "replayed": False,
     }
 

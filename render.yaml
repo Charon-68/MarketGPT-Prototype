@@ -14,7 +14,11 @@ services:
         value: "true"
       - key: ALLOWED_ORIGINS
         sync: false # e.g. https://marketgpt-prototype.vercel.app
-      - key: ANTHROPIC_API_KEY
-        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false # from Google AI Studio
+      - key: GEMINI_MODEL
+        value: gemini-3.6-flash
       - key: PORTAL_SECRET
         generateValue: true
