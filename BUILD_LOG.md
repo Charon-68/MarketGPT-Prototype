@@ -48,3 +48,69 @@ Format: `## YYYY-MM-DD HH:MM (local): <task id> <title>`, then **Built**, **Brok
 - 37 tests (date presets incl. "last complete Mon–Sun", ratio-of-sums vs average-of-ratios, compare periods, fact ids, 22 rejected SQL inputs, scope escape attempt).
 **Broke / surprises:** some sqlglot node classes (e.g. `Install`) don't exist in every version, and referencing a missing one would crash at import, so the forbidden list is resolved with `getattr`. Ruff flagged `v != v` as a NaN check; switched to `math.isnan`.
 **Decided:** "enforce by rewrite" over "verify a WHERE clause exists". A verifier can be fooled by `OR`, a rewrite can't. `compare_to` is ignored, with a note, when a time dimension is in the breakdown, because a day-by-day comparison needs an offset join that the overview doesn't need.
+
+## 2026-12-10 02:30: T1.1–T1.5 Generator, raw writers, normalizers, load, DQ
+**Built (delegated to a subagent working in parallel with the API work, then reviewed and re-run here):**
+- `pipeline/generate.py`: 4 clients, 39 campaigns, response curves `a·S^b`, budgets, FX, first-party orders, 6 injected anomalies. Ground truth is written to `data/ground_truth/`.
+- `raw_writers.py`: native formats. Meta Insights JSONL, a Meta Ads Manager UI CSV, Google Ads CSV (micros, one file `;` with decimal commas) and TikTok Report API JSON. All 9 mess cases are included, plus 2 demo upload files in `data/samples/`.
+- Normalizers to the common schema, with lineage and `dq_flags`.
+- Rejected rows go to `etl_rejected_rows`; dedupe losers go to `etl_deduped_rows`.
+- `make data` runs in 2.8s and is deterministic. 115 tests at that point.
+**Deviations the subagent reported (kept; each has a reason):**
+- The curve grain is client × platform × day, so the advisor has a well-defined true curve to recover.
+- First-party orders are a binomial thinning of true purchases, so the pixel break (A1) is visible against them.
+- GBP-declared file: loaded in the master currency and flagged, not converted.
+- Null spend is rejected, not imputed.
+- Two extra DQ checks, so mess cases 2/3/4/8 leave a trace instead of being fixed silently.
+- CPM baselines per market.
+- Two extra files: `registry.py`, `raw_writers.py`.
+**Known limitation:** `generate()` only accepts seed 42.
+
+## 2026-12-10 03:15: T1.7 Column mapping, T1.8 API endpoints
+**Built:**
+- `pipeline/mapping.py`, in three tiers:
+  1. fingerprint match against known export header sets (Jaccard ≥ 0.6);
+  2. synonym + rapidfuzz match, with a plausibility check on sample values (a "date" column must parse as dates, "spend" as numbers);
+  3. an LLM suggestion for anything left over, used only when a key is configured.
+- Endpoints:
+  - analytics: clients, meta, overview (11 KPIs with previous period, delta, sparkline), timeseries, platforms, campaigns, pacing (MTD vs prorated plan + run-rate projection), campaign daily;
+  - DQ: checks, weekly reconciliation of platform-claimed conversions vs first-party orders, lineage;
+  - upload: sniff, propose mapping, confirm. Confirm normalises into an in-memory DuckDB and returns KPIs through the *same* semantic layer;
+  - portal: HMAC tokens.
+- 24 endpoint tests (TestClient).
+**Broke / surprises:**
+- The overview asked for 11 metrics but `MetricQuery.metrics` was capped at 8. Raised to 12.
+- My first API tests assumed response shapes that didn't exist (`mapping` as a dict, `split=platform`). The API was right; the tests were fixed.
+**Decided:**
+- The upload preview runs through the production semantic layer, not a separate code path, so "what you uploaded" and "what the dashboard shows" can't disagree.
+- Anomaly explanations are cached in `app/ai/demo_cache/`, not `data/cache/`, because the latter is gitignored and the cache must ship.
+
+## 2026-12-10 04:00: AI engine built ahead of L3 (deterministic parts testable without a key)
+**Built:**
+- `ai/render.py`: `{{fact:id}}` placeholders rendered with Indian digit grouping.
+- `ai/verifier.py`: binding check plus independent numeral extraction, with a 0.5%/rounding tolerance. 16 tests.
+- `ai/llm.py`: SDK 2.x beta create with server-side fallback, adaptive thinking, `output_config` effort and format, telemetry ring buffer, rate limit.
+- `ai/tools.py`: 5 strict tools. `get_pacing` and `get_budget_advice` are extras beyond AI_SPEC, so the copilot can answer "are we on budget?" and "where should spend go?" from the same deterministic engines the pages use.
+- `ai/copilot.py`: manual tool loop, max 6 steps, SSE events. The session's client is enforced server-side, not taken from the model.
+- `ai/report.py`, with a deterministic template fallback.
+- Versioned prompts in `app/prompts/`.
+**Decided:** ADR-021 (demo replay first).
+
+## 2026-12-10 05:00: Anomaly engine and advisor calibrated against ground truth
+**What broke:**
+- First anomaly run: 60 alerts and 4/6 injected anomalies found.
+  - A5 (a CPM spike on day 25 of the data) was missed. The chained rolling median → rolling MAD gives no score until about day 42.
+  - A6 (+35% ROAS over 7 days) was missed because no single day passes z = 3.5; the max was 4.2 on one day and about 2–3 on the others.
+  - Most of the 60 were Diwali/BFCM spend surges and noise on low-volume lead days.
+- Advisor: unpooled log-log fits gave b = 1.21 and 1.27 where the truth was 0.75 and 0.80. Spend and conversion rate both rise in promotions, which confounds the fit. Scored on the *true* curves, 2 of 4 clients' recommendations would have lost conversions.
+**Fixed** (ADR-022, ADR-023):
+- Anomalies: in-window MAD; a sustained-shift detector; a single-day bar of z ≥ 5; materiality floors; a Poisson gate on conversion metrics; a promotions calendar that marks expected surges; alerts linked to ingestion rejects.
+  - Result: **recall 6/6, precision 0.73**, 15 alerts. The two northwind/google alerts on 10-01 are now labelled as a data gap (a null-spend row was rejected that day), not as performance.
+- Advisor: partial pooling toward a prior, promotion days excluded, and a ≥ 80% posterior win-probability gate before any move is recommended.
+  - Result: **elasticity MAE 0.195 → 0.074**, 90% CI coverage 0.9, **0 harmful recommendations**.
+  - The first pooled version shrank the bootstrap spread by w instead of √w, which made the intervals too narrow (coverage 0.3). Caught by the eval and fixed.
+- `evals/anomaly_eval.py` and `evals/advisor_eval.py` write `evals/results/*_latest.json`. Regression tests gate recall = 1, precision ≥ 0.6, harmful = 0, MAE ≤ 0.12. **140 tests pass**; ruff is clean.
+**Honest caveat:** the precision number counts consequences as matches. For example, a CTR decay also raises CPA, so a CPA alert in the same window counts as a hit. The family map is explicit in `anomaly_eval.py`. The remaining 4 unmatched alerts may be real Poisson-driven shifts; ground truth only labels what was injected.
+
+## 2026-12-10 05:20: T1.9 Data dictionary
+**Built:** `docs/DATA_DICTIONARY.md`, with tables and columns generated from the warehouse plus hand notes on every platform quirk and where it is handled.
