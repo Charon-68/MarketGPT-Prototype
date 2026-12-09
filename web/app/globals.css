@@ -1,0 +1,216 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Theming model (ADR-013, white-label):
+ *  - `--brand` and `--brand-accent` are the only two colours an agency sets.
+ *    The BrandProvider writes them onto <html> at runtime; everything else
+ *    (primary, ring, sidebar highlight, hero glow, the "brand" chart series)
+ *    derives from them, so a re-brand is a two-variable swap.
+ *  - Platform series colours are fixed slots of a CVD-validated categorical
+ *    palette (dataviz skill reference palette, slots 1–3 pass all-pairs in
+ *    both modes) and never change with the brand: colour follows the entity.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-brand, var(--font-inter)), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-brand: var(--brand);
+  --color-brand-accent: var(--brand-accent);
+  --color-good: var(--good);
+  --color-warning: var(--warning);
+  --color-serious: var(--serious);
+  --color-critical: var(--critical);
+  --color-meta: var(--series-meta);
+  --color-google: var(--series-google);
+  --color-tiktok: var(--series-tiktok);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --brand: oklch(0.56 0.22 277);
+  --brand-accent: oklch(0.74 0.14 182);
+  --radius: 0.75rem;
+
+  --background: oklch(0.985 0.002 270);
+  --foreground: oklch(0.17 0.01 270);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.17 0.01 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.17 0.01 270);
+  --primary: var(--brand);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.004 270);
+  --secondary-foreground: oklch(0.21 0.01 270);
+  --muted: oklch(0.96 0.004 270);
+  --muted-foreground: oklch(0.5 0.012 270);
+  --accent: oklch(0.955 0.008 270);
+  --accent-foreground: oklch(0.21 0.01 270);
+  --destructive: oklch(0.58 0.22 27);
+  --border: oklch(0.91 0.006 270);
+  --input: oklch(0.9 0.006 270);
+  --ring: var(--brand);
+
+  /* status (fixed, never themed; always paired with icon + label) */
+  --good: #0a8f1f;
+  --good-text: #006c10;
+  --warning: #e09a00;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+
+  /* platform series, light steps */
+  --series-meta: #257de0;
+  --series-google: #f47230;
+  --series-tiktok: #00b894;
+
+  --chart-1: var(--brand);
+  --chart-2: #257de0;
+  --chart-3: #f47230;
+  --chart-4: #00b894;
+  --chart-5: #6a4ce2;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+
+  --sidebar: oklch(0.975 0.003 270);
+  --sidebar-foreground: oklch(0.21 0.01 270);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.94 0.008 270);
+  --sidebar-accent-foreground: oklch(0.21 0.01 270);
+  --sidebar-border: oklch(0.91 0.006 270);
+  --sidebar-ring: var(--brand);
+}
+
+.dark {
+  --background: oklch(0.13 0.008 275);
+  --foreground: oklch(0.96 0.004 270);
+  --card: oklch(0.17 0.01 275);
+  --card-foreground: oklch(0.96 0.004 270);
+  --popover: oklch(0.18 0.01 275);
+  --popover-foreground: oklch(0.96 0.004 270);
+  --primary: var(--brand);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.22 0.012 275);
+  --secondary-foreground: oklch(0.96 0.004 270);
+  --muted: oklch(0.22 0.012 275);
+  --muted-foreground: oklch(0.68 0.012 270);
+  --accent: oklch(0.23 0.014 275);
+  --accent-foreground: oklch(0.96 0.004 270);
+  --destructive: oklch(0.68 0.19 22);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: var(--brand);
+
+  --good: #0aac23;
+  --good-text: #53c556;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #eb6263;
+
+  --series-meta: #338ced;
+  --series-google: #e76624;
+  --series-tiktok: #00a888;
+
+  --chart-2: #338ced;
+  --chart-3: #e76624;
+  --chart-4: #00a888;
+  --chart-5: #9887ef;
+  --chart-grid: #2a2a30;
+  --chart-axis: #474747;
+
+  --sidebar: oklch(0.15 0.009 275);
+  --sidebar-foreground: oklch(0.96 0.004 270);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.22 0.012 275);
+  --sidebar-accent-foreground: oklch(0.96 0.004 270);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: var(--brand);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* soft brand glow used behind hero sections and the copilot */
+  .brand-glow {
+    background:
+      radial-gradient(60% 50% at 50% 0%, color-mix(in oklch, var(--brand) 28%, transparent), transparent 70%),
+      radial-gradient(40% 40% at 85% 10%, color-mix(in oklch, var(--brand-accent) 18%, transparent), transparent 70%);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .text-gradient-brand {
+    background: linear-gradient(100deg, var(--foreground) 10%, color-mix(in oklch, var(--brand) 70%, var(--foreground)) 55%, var(--brand-accent) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

@@ -25,3 +25,11 @@ Format: `## YYYY-MM-DD HH:MM (local): <task id> <title>`, then **Built**, **Brok
 **Built:** `api/` uv project (no build backend, `package = false`), app layout per TASKS.md, `/health` endpoint, CORS (localhost + `*.vercel.app`), pydantic-settings config, smoke test. `uv run pytest` passes.
 **Broke / surprises:** `uv init --app` made a `src/` layout. Replaced it with a flat `app/` package so uvicorn/Docker paths stay simple.
 **Decided:** Python 3.12 pinned for parity with the Docker image (local 3.13 also works).
+
+## 2026-12-10 00:20: T0.3 Web skeleton
+**Built:** `web/` with create-next-app 16.5.1 (TS, Tailwind v4, App Router, ESLint, Turbopack), shadcn/ui (Radix base, Nova preset) with 30 components incl. sidebar, chart, command, sonner. Added next-themes, TanStack Query, nuqs, Motion, cmdk, Recharts. Theme tokens rewritten around two brand variables (`--brand`, `--brand-accent`) so white-label is a variable swap; a pre-paint script applies a saved brand with no flash. Fonts: Inter (default) + Geist Mono, plus Geist/Manrope/Fraunces for the brand font picker. Placeholder home page. `pnpm build` passes.
+**Broke / surprises:**
+- Next.js is now 16.5, not 15, and ships with Cache Components on. The bundled docs (`node_modules/next/dist/docs`) say URL-reading client hooks must sit inside `<Suspense>`, otherwise the prerender fails. Noted for the workspace layout.
+- `shadcn add` made 10 components import `cn` from an npm package called `cn`. I removed it, suspecting a typo-squat, then checked the package's repository: it is shadcn's own (`shadcn-ui/cn`). Reinstalled it; components import via `@/lib/utils`.
+- `shadcn init` ignores `-y` for the style preset and prompts interactively. Passing `-p nova` fixed it.
+**Decided:** ADR-019 (Next 16) and ADR-020 (no dual-axis charts; fixed CVD-safe platform colours). Dark theme is the default.
