@@ -316,6 +316,25 @@ They replace `docs/design-skills/`. The Vercel web-interface rules were applied 
 - `--ease-in`, `--dur-exit`, `--dur-marker`, `--dur-strike`, `--dur-rise`, `--dur-pop`;
 - `EASE_IN` in `lib/motion.ts`.
 
+## Performance pass (`perf/mobile-paint`, 2026-12-10)
+
+**Method.** Lighthouse 12 on the live site, with both the simulated and the real (DevTools) mobile throttling, plus layout-shift sources read in the browser. The Chrome DevTools MCP is installed, but its tools only load in a new session, so it wasn't used here.
+
+**First paint.** The workspace now renders on the server per request (ADR-025), so phones paint the real sidebar, top bar and page title from the HTML instead of waiting for all the JS.
+
+**Layout shift: every source found, and its fix.** Desktop is now CLS 0 in every run (it was 0.009 in half the runs before).
+- **Campaign table and platform card** drew the lead-gen columns, then added Revenue/ROAS when the client's goal arrived. They now hold their skeleton until the overview says which goal applies, as the trend chart already did.
+- **API status badge.** A badge appearing on a cold start grew the top bar's right-hand group leftwards.
+  - From `sm` up it sits in a `flex-1` spacer and truncates to the free space (the full label is in the tooltip and read to screen readers).
+  - On phones it is a fixed pill at the bottom of the screen, outside the header, because the header's backdrop-filter would trap a fixed child.
+- **Report subtitle** wraps to two lines below `lg`. Two lines are now reserved, with the comparison on its own line.
+- **Page-header actions** are `shrink-0 max-w-full`. They used to squeeze in beside a short title, then jump to their own line when the subtitle arrived.
+- **The report's SQL button** reserves its space while loading.
+- **Web-font swap:**
+  - the ⌘K key cap has a fixed width, because ⌘ is outside the preloaded subsets;
+  - the Search button has a minimum width covering its label in the final font.
+- **Scrollbar.** `scrollbar-gutter: stable` on `html`. The report grows past a desktop viewport when its data arrives, and the new 15px scrollbar used to slide everything right-aligned. Radix's scroll lock no longer adds a matching body margin, so opening a dialog doesn't move the page either.
+
 ## Credits
 
 Refraction technique: bilalgursen/liquid-glass (MIT) and the kube.io write-up on SVG displacement liquid glass. Interaction rules: Vercel Web Interface Guidelines, Emil Kowalski, Rauno Freiberg.
