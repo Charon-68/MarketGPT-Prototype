@@ -17,6 +17,7 @@ import { PRESET_LABEL, PRESETS, useScope } from "@/hooks/use-scope";
 import { onApiConnecting, onSnapshotMode, snapshotStartedAt } from "@/lib/api";
 import { useStill } from "@/lib/use-still";
 import { formatMoney, PLATFORM_LABEL } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export function ClientSwitcher() {
   const { client, setScope } = useScope();
@@ -118,22 +119,38 @@ function ThemeToggle() {
   );
 }
 
-function SnapshotBadge() {
+/**
+ * Honest API status. Inline in the top bar from `sm` up, where the right-hand group has room to
+ * grow leftwards. On phones the bar has no spare width, so a badge appearing late squeezed the
+ * date select (a layout shift on every cold start); there it is a fixed pill at the bottom of the
+ * screen instead, which takes no layout space. Only one of the two is ever displayed.
+ */
+function SnapshotBadge({ pill = false }: { pill?: boolean }) {
   const [snap, setSnap] = useState(false);
   const [connecting, setConnecting] = useState(false);
   useEffect(() => onSnapshotMode(setSnap), []);
   useEffect(() => onApiConnecting(setConnecting), []);
+  const shape = pill
+    ? "bg-background/90 pointer-events-auto shadow-sm backdrop-blur-md sm:hidden"
+    : "hidden sm:flex";
   if (connecting && !snap)
     return (
-      <span role="status" className="text-muted-foreground flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs">
+      <span role="status" className={cn("text-muted-foreground flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs", shape)}>
         <Loader2 className="size-3 animate-spin motion-reduce:animate-none" aria-hidden /> Connecting to the API…
       </span>
     );
   if (!snap) return null;
+  if (pill)
+    return (
+      <span role="status" className={cn("text-warning flex items-center gap-1 rounded-full border border-current/30 px-2.5 py-1 text-xs", shape)}>
+        <CloudOff className="size-3 shrink-0" aria-hidden />
+        Waking the free API · showing a snapshot
+      </span>
+    );
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span role="status" className="text-warning flex min-w-0 items-center gap-1 rounded-full border border-current/30 px-2 py-0.5 text-xs">
+        <span role="status" className={cn("text-warning min-w-0 items-center gap-1 rounded-full border border-current/30 px-2 py-0.5 text-xs", shape)}>
           <CloudOff className="size-3 shrink-0" aria-hidden />
           <span className="truncate xl:hidden">Waking the API · snapshot</span>
           <span className="hidden xl:inline">{WAKE_LABEL}</span>
@@ -211,31 +228,37 @@ export function Topbar({ title }: { title?: string }) {
   const { data: clients } = useClients();
   const c = clients?.find((x) => x.client_id === client);
   return (
-    <header className="bg-background/80 dark:bg-[color-mix(in_oklch,var(--space)_62%,transparent)] sticky top-0 z-20 flex h-14 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden border-b px-2 backdrop-blur-md sm:gap-2 sm:px-3 md:rounded-t-xl">
-      <WakeProgress />
-      <SidebarTrigger />
-      <Separator orientation="vertical" className="mx-1 hidden h-5 sm:block" />
-      <ClientSwitcher />
-      {c && (
-        <span className="text-muted-foreground hidden text-xs 2xl:inline">
-          {c.goal} · 90d spend {formatMoney(c.spend_90d, c.reporting_currency, { compact: true })}
-        </span>
-      )}
-      {title && <span className="sr-only">{title}</span>}
-      <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
-        <SnapshotBadge />
-        <div className="hidden xl:block">
-          <PlatformFilter />
+    <>
+      <header className="bg-background/80 dark:bg-[color-mix(in_oklch,var(--space)_62%,transparent)] sticky top-0 z-20 flex h-14 min-w-0 max-w-full shrink-0 items-center gap-1.5 overflow-hidden border-b px-2 backdrop-blur-md sm:gap-2 sm:px-3 md:rounded-t-xl">
+        <WakeProgress />
+        <SidebarTrigger />
+        <Separator orientation="vertical" className="mx-1 hidden h-5 sm:block" />
+        <ClientSwitcher />
+        {c && (
+          <span className="text-muted-foreground hidden text-xs 2xl:inline">
+            {c.goal} · 90d spend {formatMoney(c.spend_90d, c.reporting_currency, { compact: true })}
+          </span>
+        )}
+        {title && <span className="sr-only">{title}</span>}
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <SnapshotBadge />
+          <div className="hidden xl:block">
+            <PlatformFilter />
+          </div>
+          <DateRangeSelect />
+          <Button variant="outline" size="sm" className="text-muted-foreground hidden gap-2 lg:flex" onClick={() => setOpen(true)}>
+            <Search />
+            <span>Search or ask…</span>
+            <kbd className="bg-muted rounded px-1.5 font-mono text-[10px]">⌘K</kbd>
+          </Button>
+          <ThemeToggle />
         </div>
-        <DateRangeSelect />
-        <Button variant="outline" size="sm" className="text-muted-foreground hidden gap-2 lg:flex" onClick={() => setOpen(true)}>
-          <Search />
-          <span>Search or ask…</span>
-          <kbd className="bg-muted rounded px-1.5 font-mono text-[10px]">⌘K</kbd>
-        </Button>
-        <ThemeToggle />
+        <CommandMenu open={open} setOpen={setOpen} />
+      </header>
+      {/* Outside the header: its backdrop-filter would make it the containing block of a fixed child. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex justify-center px-4 sm:hidden">
+        <SnapshotBadge pill />
       </div>
-      <CommandMenu open={open} setOpen={setOpen} />
-    </header>
+    </>
   );
 }
