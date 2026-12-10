@@ -74,7 +74,7 @@ export function ReportView() {
         }
         actions={
           <>
-            <SqlSheet sql={data ? Object.values(data.sql) : undefined} />
+            <SqlSheet sql={data ? Object.values(data.sql) : undefined} reserve />
             <MorphButton
               icon={<RefreshCw />}
               label="Regenerate report"

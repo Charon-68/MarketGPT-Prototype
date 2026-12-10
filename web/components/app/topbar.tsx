@@ -253,7 +253,9 @@ export function Topbar({ title }: { title?: string }) {
           <Button variant="outline" size="sm" className="text-muted-foreground hidden gap-2 lg:flex" onClick={() => setOpen(true)}>
             <Search />
             <span>Search or ask…</span>
-            <kbd className="bg-muted rounded px-1.5 font-mono text-[10px]">⌘K</kbd>
+            {/* Fixed width: "⌘" is outside the preloaded font subsets and swaps late, which resized the
+                button and nudged the whole right-anchored group (a small layout shift). */}
+            <kbd className="bg-muted inline-flex w-7 justify-center rounded font-mono text-[10px]">⌘K</kbd>
           </Button>
           <ThemeToggle />
         </div>

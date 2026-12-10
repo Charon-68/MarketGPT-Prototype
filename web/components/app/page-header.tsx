@@ -24,7 +24,9 @@ export function PageHeader({
         {/* min-h keeps one line reserved while a page's description waits for data (no layout shift). */}
         {description && <p className={cn("text-muted-foreground mt-1 min-h-5 text-sm", descriptionClassName)}>{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {/* shrink-0 + max-w-full: the actions keep their natural size and wrap to their own line when
+          they don't fit, instead of squeezing beside a title whose width changes when data arrives. */}
+      {actions && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
