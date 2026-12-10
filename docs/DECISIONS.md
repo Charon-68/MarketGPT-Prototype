@@ -148,3 +148,9 @@ The agency workspace is open. The client portal at `/portal/[token]` uses a sign
 - **Trade-offs:** there is no prompt-cache breakpoint. Gemini caches implicitly, and telemetry still reports cached tokens. Free-tier AI Studio keys may let Google use prompts to improve its products; the data here is synthetic. Costs use the paid Standard-tier prices (Flash prices double on 2027-01-01) and are $0 on a free-tier key.
 - **Tests:** `tests/test_gemini.py` (fake client: round trip, signature echo, refusal, report, explainer); a conftest fixture keeps every test off real keys.
 
+
+## ADR-025: The workspace renders on the server per request
+- **Decision:** inside the workspace layout's existing Suspense boundary, an async `RequestTime` component awaits `connection()` (from `next/server`) before rendering the sidebar, top bar and page. The prerendered static shell is still the skeleton (ADR-019) and is sent first; the real workspace for the requested `?client=` streams in behind it from a Vercel Function.
+- **Why:** with Cache Components the workspace was prerendered as static, and nuqs's `useSearchParams` bailed the whole boundary out to client rendering (`$RX("B:0")` in the HTML). The HTML held only grey skeleton blocks, which don't count as a paint, so phones showed no text until every JS chunk had loaded and run. Real-throttled mobile on the live site went from FCP 4.8s / LCP 5.8s / score 51 to about 2.4s / 2.4s / 81–84.
+- **Trade-off:** each workspace request runs a function instead of serving a static file (server time is small; the data still comes from the API on the client, so the server never waits on Render).
+- **Tried and rejected:** `experimental.inlineCss`. The CSS is 197 KB uncompressed, and Next also copies it into the RSC payload, so the workspace HTML grew from 88 KB to 894 KB and the streamed content arrived later. Real-throttled workspace LCP got worse (5.7s).

@@ -426,3 +426,41 @@ A frame mid-roll couldn't be captured: the pane throttles timers when not focuse
 **Not verified directly:**
 - **OS reduced motion.** The browser pane can't emulate it. Each effect uses the same `useStill()` branch as `?static`, and the CSS reduced-motion list mirrors the `html.static-motion` list. I checked both by reading the code.
 - **Mid-animation frames.** The pane throttles animation frames to about 350ms when it isn't focused, so intermediate states were sampled from the DOM, not filmed.
+
+## 2026-12-10, session 3 continued (machine clock ~07:35): mobile performance (`perf/mobile-paint`)
+
+**Asked:** "DevTools MCP first", meaning use it to work on mobile Lighthouse. The user added the server with usage statistics and CrUX lookups off. Its tools only load in a new session, so I used the same underlying data directly: Lighthouse 12 JSON (simulated and real DevTools throttling) and layout-shift entries read in the browser pane.
+
+**Found:**
+- **The workspace HTML had no content.** Cache Components prerendered it as static, and nuqs's `useSearchParams` bailed the whole workspace boundary out to client rendering (`$RX("B:0","")`). Phones painted nothing until all the JS had run: live real-throttled mobile FCP 4.8s, LCP 5.8s, score 51.
+- **Simulated mobile LCP on the landing (about 4–5s) is mostly Lighthouse's model.** The h1 paints at 0.2s unthrottled and about 1–2.4s with real throttling. Lantern counts every async script that started before it.
+
+**Fixed:**
+- **Server rendering.** `RequestTime` awaits `connection()` inside the existing Suspense boundary (ADR-025). I checked every workspace page for hydration errors and found none. The Recharts "width(-1)" warnings were already on `main` (7 on the overview there too). Client switching through nuqs still works, and so do `?static` and 375px.
+- **Layout shifts, found one at a time once the top bar was in the HTML.** Several were already on `main` (desktop CLS 0.009 in 2 of 4 live runs) and some only showed against the slow Render API:
+  - campaign columns changing with the client goal;
+  - the API badge growing the top bar group;
+  - the report subtitle wrapping;
+  - header actions squeezing, then unsqueezing;
+  - the SQL button appearing;
+  - the ⌘ glyph and font swap widening the Search button;
+  - a 15px scrollbar appearing on the report.
+
+  Each fix is in `docs/DESIGN.md` → "Performance pass". The last one needed care: `scrollbar-gutter: stable` makes Radix's scroll lock double-compensate, so its body margin is zeroed. I checked that opening and closing ⌘K moves nothing.
+
+**Tried and reverted:** `experimental.inlineCss`. The workspace HTML went from 88 KB to 894 KB, because the CSS is also copied into the RSC payload, and real-throttled LCP got worse.
+
+**Measured on the live site, before → after:**
+| Page | Before | After |
+|---|---|---|
+| `/workspace` mobile, real throttling | 51 (FCP 4.8s, LCP 5.8s) | 81–84 (FCP/LCP 2.3–2.4s) |
+| `/workspace` mobile, simulated | 72 | 82–88 |
+| `/workspace` desktop | 93–94, CLS 0–0.009 | 94–95, CLS 0 (6 of 6) |
+| `/workspace/reports` desktop | — | 95–96, CLS 0 (3 of 3) |
+| `/workspace/reports` mobile, simulated | — | 79, CLS 0 |
+| `/` landing desktop | 99 | 99–100 |
+| `/` landing mobile, simulated | 83 | 82 |
+
+- Every mobile run is now CLS 0.
+- **Mobile is still under 90 in the simulated score.** What's left is JavaScript (main-thread work about 2s, TBT 100–450ms) and Lighthouse's LCP model for streamed pages. Lowering it means shipping less JS on first load (Motion, Recharts, Radix on the landing and overview), which is a bigger change than this pass.
+- The workspace accessibility score of 94–95 is the known Radix tabs `aria-controls` flag.
