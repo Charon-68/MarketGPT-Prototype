@@ -250,7 +250,8 @@ export function Topbar({ title }: { title?: string }) {
             <PlatformFilter />
           </div>
           <DateRangeSelect />
-          <Button variant="outline" size="sm" className="text-muted-foreground hidden gap-2 lg:flex" onClick={() => setOpen(true)}>
+          {/* min-w covers the label in its final font, so the web-font swap can't widen it after paint. */}
+          <Button variant="outline" size="sm" className="text-muted-foreground hidden min-w-44 gap-2 lg:flex" onClick={() => setOpen(true)}>
             <Search />
             <span>Search or ask…</span>
             {/* Fixed width: "⌘" is outside the preloaded font subsets and swaps late, which resized the

@@ -245,7 +245,18 @@
   }
   html {
     @apply font-sans;
+    /* Reserve the scrollbar's gutter: a page that grows past the viewport when its data arrives
+       (the report) otherwise gains a 15px scrollbar on classic-scrollbar systems, and every
+       right-aligned element slides left (a layout shift). No effect with overlay scrollbars. */
+    scrollbar-gutter: stable;
   }
+}
+
+/* With the gutter reserved, Radix's scroll lock (react-remove-scroll) must not also add the
+   scrollbar's width as a body margin, or every dialog open would shift the page by 15px. */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+  --removed-body-scroll-bar-size: 0px !important;
 }
 
 /* ---- glass materials (DESIGN.md) ----
