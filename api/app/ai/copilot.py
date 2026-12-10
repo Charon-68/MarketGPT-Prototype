@@ -218,13 +218,14 @@ def _finalize(question: str, client: dict[str, Any], final: dict[str, Any], ctx:
 
 
 def _replay(cached: dict[str, Any], emit: Emit) -> dict[str, Any]:
-    """Replay a recorded answer with the same event sequence, so the UI behaves identically."""
-    emit({"type": "status", "text": "Planning the analysis"})
+    """Replay a recorded answer with the same event sequence, so the UI behaves identically.
+
+    No added delay (labour illusion, DESIGN.md): a recorded answer has no planning or writing left
+    to do, so the status names the one real step, and the recorded tool steps arrive as fast as
+    they load instead of being paced to look like work.
+    """
+    emit({"type": "status", "text": "Loading the recorded answer"})
     for c in cached.get("calls", []):
-        time.sleep(0.35)
         emit({"type": "tool_call", "name": c["name"], "input": c["input"]})
-        time.sleep(0.25)
         emit({"type": "tool_result", **c})
-    emit({"type": "status", "text": "Writing the answer"})
-    time.sleep(0.3)
     return {**cached, "replayed": True}
