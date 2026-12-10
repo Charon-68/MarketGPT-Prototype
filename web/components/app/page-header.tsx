@@ -5,12 +5,15 @@ export function PageHeader({
   description,
   actions,
   className,
+  descriptionClassName,
   eyebrow,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
   className?: string;
+  /** e.g. a taller reserve for a description known to wrap to two lines on phones. */
+  descriptionClassName?: string;
   eyebrow?: React.ReactNode;
 }) {
   return (
@@ -19,7 +22,7 @@ export function PageHeader({
         {eyebrow && <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">{eyebrow}</div>}
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {/* min-h keeps one line reserved while a page's description waits for data (no layout shift). */}
-        {description && <p className="text-muted-foreground mt-1 min-h-5 text-sm">{description}</p>}
+        {description && <p className={cn("text-muted-foreground mt-1 min-h-5 text-sm", descriptionClassName)}>{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

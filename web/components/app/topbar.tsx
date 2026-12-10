@@ -120,10 +120,11 @@ function ThemeToggle() {
 }
 
 /**
- * Honest API status. Inline in the top bar from `sm` up, where the right-hand group has room to
- * grow leftwards. On phones the bar has no spare width, so a badge appearing late squeezed the
- * date select (a layout shift on every cold start); there it is a fixed pill at the bottom of the
- * screen instead, which takes no layout space. Only one of the two is ever displayed.
+ * Honest API status, placed so its late arrival never moves anything. From `sm` up it sits in a
+ * flex-1 spacer before the right-hand group: the spacer always fills the free space, so the group
+ * stays put and the badge only uses (and truncates to) what is left. Inside the group it grew the
+ * group leftwards, which counts as a layout shift. Phones have no free space, so there it is a
+ * fixed pill at the bottom of the screen instead. Only one of the two is ever displayed.
  */
 function SnapshotBadge({ pill = false }: { pill?: boolean }) {
   const [snap, setSnap] = useState(false);
@@ -132,11 +133,12 @@ function SnapshotBadge({ pill = false }: { pill?: boolean }) {
   useEffect(() => onApiConnecting(setConnecting), []);
   const shape = pill
     ? "bg-background/90 pointer-events-auto shadow-sm backdrop-blur-md sm:hidden"
-    : "hidden sm:flex";
+    : "min-w-0 overflow-hidden whitespace-nowrap";
   if (connecting && !snap)
     return (
       <span role="status" className={cn("text-muted-foreground flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs", shape)}>
-        <Loader2 className="size-3 animate-spin motion-reduce:animate-none" aria-hidden /> Connecting to the API…
+        <Loader2 className="size-3 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
+        <span className="min-w-0 truncate">Connecting to the API…</span>
       </span>
     );
   if (!snap) return null;
@@ -150,10 +152,10 @@ function SnapshotBadge({ pill = false }: { pill?: boolean }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span role="status" className={cn("text-warning min-w-0 items-center gap-1 rounded-full border border-current/30 px-2 py-0.5 text-xs", shape)}>
+        <span role="status" className={cn("text-warning flex items-center gap-1 rounded-full border border-current/30 px-2 py-0.5 text-xs", shape)}>
           <CloudOff className="size-3 shrink-0" aria-hidden />
-          <span className="truncate xl:hidden">Waking the API · snapshot</span>
-          <span className="hidden xl:inline">{WAKE_LABEL}</span>
+          {/* Truncates to the free space beside the controls; the tooltip carries the full label. */}
+          <span className="min-w-0 truncate">Waking the API · snapshot</span>
         </span>
       </TooltipTrigger>
       <TooltipContent className="max-w-64">
@@ -240,8 +242,10 @@ export function Topbar({ title }: { title?: string }) {
           </span>
         )}
         {title && <span className="sr-only">{title}</span>}
-        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-2">
+        <div className="hidden min-w-0 flex-1 justify-end sm:flex">
           <SnapshotBadge />
+        </div>
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:ml-0 sm:gap-2">
           <div className="hidden xl:block">
             <PlatformFilter />
           </div>
