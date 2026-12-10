@@ -76,12 +76,12 @@ export function OverviewView() {
         <div className="min-w-0 lg:col-span-2">
           <TrendChart hasRevenue={data ? hasRevenue : undefined} />
         </div>
-        <PlatformCompare hasRevenue={hasRevenue} />
+        <PlatformCompare hasRevenue={data ? hasRevenue : undefined} />
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
-          <CampaignTable hasRevenue={hasRevenue} />
+          <CampaignTable hasRevenue={data ? hasRevenue : undefined} />
         </div>
         <PacingCard />
       </div>

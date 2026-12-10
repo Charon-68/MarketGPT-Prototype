@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
 
@@ -8,20 +9,30 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 // The whole workspace reads URL state (client / range / platforms), so it renders
 // inside one Suspense boundary; the prerendered shell is the skeleton below (ADR-019).
+// RequestTime makes that boundary render on the server per request (ADR-025): without
+// it the static prerender bails out to client rendering, the HTML holds only the
+// skeleton, and phones paint nothing until all the JS has run.
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   return (
     <NuqsAdapter>
       <Suspense fallback={<ShellSkeleton />}>
-        <SidebarProvider>
-          <AppSidebar />
-          <SidebarInset className="min-w-0">
-            <Topbar />
-            <div className="flex-1 p-4 md:p-6">{children}</div>
-          </SidebarInset>
-        </SidebarProvider>
+        <RequestTime>
+          <SidebarProvider>
+            <AppSidebar />
+            <SidebarInset className="min-w-0">
+              <Topbar />
+              <div className="flex-1 p-4 md:p-6">{children}</div>
+            </SidebarInset>
+          </SidebarProvider>
+        </RequestTime>
       </Suspense>
     </NuqsAdapter>
   );
+}
+
+async function RequestTime({ children }: { children: React.ReactNode }) {
+  await connection();
+  return children;
 }
 
 function ShellSkeleton() {

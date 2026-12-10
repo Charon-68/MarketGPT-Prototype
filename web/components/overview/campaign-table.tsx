@@ -22,7 +22,9 @@ import { cn } from "@/lib/utils";
 
 type C = Record<string, number | null> & { campaign_id: string; campaign_name: string; platform: string };
 
-export function CampaignTable({ hasRevenue }: { hasRevenue: boolean }) {
+/** `hasRevenue` is undefined until the overview says which goal applies: drawing the lead-gen
+ *  columns first and adding Revenue/ROAS later shifted the table (CLS). */
+export function CampaignTable({ hasRevenue }: { hasRevenue: boolean | undefined }) {
   const { data, isLoading } = useScoped<Tabular>("/api/campaigns", { limit: 60 });
   const still = useStill();
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" }>({ key: "spend", dir: "desc" });
@@ -83,7 +85,7 @@ export function CampaignTable({ hasRevenue }: { hasRevenue: boolean }) {
         >
           Campaign leaderboard
         </SectionTitle>
-        {isLoading ? (
+        {isLoading || hasRevenue === undefined ? (
           <Skeleton className="h-80" />
         ) : (
           <>
