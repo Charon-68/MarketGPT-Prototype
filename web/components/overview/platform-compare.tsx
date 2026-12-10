@@ -12,7 +12,8 @@ import { rowsToObjects, type Tabular } from "@/lib/types";
 type P = Record<string, number | null> & { platform: string };
 
 /** Share of spend vs share of results per platform: the agency's first reallocation question. */
-export function PlatformCompare({ hasRevenue }: { hasRevenue: boolean }) {
+/** `hasRevenue` is undefined until the overview says which goal applies (see CampaignTable). */
+export function PlatformCompare({ hasRevenue }: { hasRevenue: boolean | undefined }) {
   const { data, isLoading } = useScoped<Tabular>("/api/platforms");
   const rows = data ? rowsToObjects<P>(data) : [];
   const ccy = data?.currency ?? "USD";
@@ -25,7 +26,7 @@ export function PlatformCompare({ hasRevenue }: { hasRevenue: boolean }) {
     <Card className="gap-0 py-4">
       <CardContent className="px-4">
         <SectionTitle hint={`Share of spend vs share of ${outcome}`}>Platforms</SectionTitle>
-        {isLoading ? (
+        {isLoading || hasRevenue === undefined ? (
           <Skeleton className="h-[230px]" /* three platform rows when the card is full width (below lg) */ />
         ) : (
           <div className="space-y-4">
