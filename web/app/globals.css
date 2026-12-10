@@ -157,6 +157,13 @@
   --dur-roll: 300ms;
   --stagger-roll: 20ms;
   --dur-sweep: 600ms;
+  /* craft pass: exits are faster than entrances and accelerate away (ux-motion: fast closing) */
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --dur-exit: 120ms;
+  --dur-marker: 700ms;
+  --dur-strike: 350ms;
+  --dur-rise: 450ms;
+  --dur-pop: 200ms;
 }
 
 .dark {
@@ -462,6 +469,134 @@
   }
 }
 
+/* Fast closing (ux-motion 18): every Radix overlay grows from its trigger on the way in
+   (origin-(--radix-*-transform-origin) on each content) with ease-out, and leaves in well under
+   half that time with ease-in. Unlayered, so it wins over each component's duration-100. */
+[data-slot$="-content"][data-state="open"],
+[data-slot="tooltip-content"][data-state="delayed-open"],
+[data-slot="tooltip-content"][data-state="instant-open"],
+[data-slot$="-overlay"][data-state="open"] {
+  --tw-duration: var(--dur-quick);
+  --tw-ease: var(--ease-out);
+}
+[data-slot$="-content"][data-state="closed"],
+[data-slot$="-overlay"][data-state="closed"] {
+  --tw-duration: 70ms;
+  --tw-ease: var(--ease-in);
+}
+[data-slot="sheet-content"][data-state="open"] {
+  --tw-duration: 260ms;
+}
+[data-slot="sheet-content"][data-state="closed"] {
+  --tw-duration: var(--dur-exit);
+}
+/* ⌘K is opened dozens of times a session (frequency of use): a quicker fade, no scale. */
+.cmdk-dialog[data-state="open"] {
+  --tw-duration: 120ms;
+}
+.cmdk-dialog[data-state="closed"] {
+  --tw-duration: 50ms;
+}
+
+/* Scramble decode (copilot fact chips): a slot locks onto its real character with one accent flash. */
+.scramble-lock {
+  display: inline-block;
+  animation: scramble-lock 220ms var(--ease-out) both;
+}
+@keyframes scramble-lock {
+  from {
+    transform: scale(1.18);
+    color: var(--brand);
+    text-shadow: 0 0 10px color-mix(in oklch, var(--brand) 55%, transparent);
+  }
+}
+
+/* Marker highlight (report headline). The background runs across line breaks as one strip
+   (box-decoration-break: slice), so growing it draws line by line like a pen. */
+.marker {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  border-radius: 0.35em 0.12em 0.4em 0.15em;
+  background-image:
+    linear-gradient(transparent 86%, color-mix(in oklch, var(--brand-accent) 30%, transparent) 86%, color-mix(in oklch, var(--brand-accent) 30%, transparent) 93%, transparent 93%),
+    linear-gradient(transparent 52%, color-mix(in oklch, var(--brand-accent) 34%, transparent) 52%, color-mix(in oklch, var(--brand-accent) 34%, transparent) 93%, transparent 93%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  mix-blend-mode: multiply;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.dark .marker {
+  mix-blend-mode: screen;
+  background-image: linear-gradient(transparent 52%, color-mix(in oklch, var(--brand-accent) 30%, transparent) 52%, color-mix(in oklch, var(--brand-accent) 30%, transparent) 93%, transparent 93%);
+}
+/* On paper there is no dark theme: always the light marker, multiplied into the white page. */
+@media print {
+  .marker,
+  .dark .marker {
+    mix-blend-mode: multiply;
+    background-image:
+      linear-gradient(transparent 86%, color-mix(in oklch, var(--brand-accent) 30%, transparent) 86%, color-mix(in oklch, var(--brand-accent) 30%, transparent) 93%, transparent 93%),
+      linear-gradient(transparent 52%, color-mix(in oklch, var(--brand-accent) 34%, transparent) 52%, color-mix(in oklch, var(--brand-accent) 34%, transparent) 93%, transparent 93%);
+  }
+}
+.marker-draw {
+  animation: marker-draw var(--dur-marker) var(--ease-in-out) 250ms both;
+}
+@keyframes marker-draw {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+/* Scroll reveal (landing statement): words ink in as the statement crosses the viewport.
+   Browsers without scroll-driven animations (and reduced motion, and ?static) show full ink. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ink-reveal {
+      view-timeline: --ink block;
+    }
+    /* Starts at half ink, not the usual 0.16: large text must keep 3:1 contrast at every
+       scroll position (≈4.4:1 on the dark sky, ≈3.6:1 on light), so it reads before it inks in. */
+    .ink-reveal .ink-word {
+      opacity: 0.5;
+      animation: ink-in linear both;
+      animation-timeline: --ink;
+      animation-range: cover calc(18% + var(--i) * var(--ink-step, 2.2%)) cover calc(26% + var(--i) * var(--ink-step, 2.2%));
+    }
+    html.static-motion .ink-reveal .ink-word {
+      opacity: 1;
+      animation: none;
+    }
+  }
+}
+@keyframes ink-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Shape morphing: the check that ends a MorphButton draws itself in. */
+.check-draw {
+  stroke-dashoffset: 1;
+  animation: check-draw 180ms var(--ease-out) 60ms forwards;
+}
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Change blindness: the Report nav item pops once when the copilot adds to the report. */
+.nav-pop {
+  animation: nav-pop var(--dur-pop) var(--ease-out) 1;
+}
+@keyframes nav-pop {
+  50% {
+    transform: scale(1.16);
+  }
+}
+
 @keyframes rim-travel {
   to {
     --rim-angle: 360deg;
@@ -479,6 +614,10 @@
   /* motion pass: every new effect is static */
   .wm-play .wm-letter,
   .verified-sweep::after,
+  .marker-draw,
+  .scramble-lock,
+  .nav-pop,
+  .check-draw,
   [class*="animate-collapsible"],
   [class*="animate-shake"],
   .starfield {
@@ -487,6 +626,10 @@
 }
 /* ?static (screenshots, demos) gets the same treatment; the boot script never adds wm-play. */
 html.static-motion .verified-sweep::after,
+html.static-motion .marker-draw,
+html.static-motion .scramble-lock,
+html.static-motion .nav-pop,
+html.static-motion .check-draw,
 html.static-motion [class*="animate-collapsible"],
 html.static-motion [class*="animate-shake"],
 html.static-motion .starfield {

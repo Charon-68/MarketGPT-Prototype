@@ -19,6 +19,9 @@ export const EASE = {
   inOut: [0.65, 0, 0.35, 1],
 } as const;
 
+/** Things leaving: accelerate away (mirrors --ease-in). Exits run at a third to a half of the entrance. */
+export const EASE_IN = [0.7, 0, 0.84, 0] as const;
+
 /** Durations in seconds for Motion tweens (the CSS side uses --dur-*). The workspace stays at or under 0.3s. */
 export const DUR = {
   /** Popover-scale entrances, step changes. */

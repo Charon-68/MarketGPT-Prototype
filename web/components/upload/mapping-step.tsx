@@ -13,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { Client } from "@/lib/types";
 import { PLATFORM_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useDelayedBusy } from "@/hooks/use-delayed-busy";
 
 const IGNORE = "__ignore__";
 
@@ -51,6 +52,7 @@ export function MappingStep({
   onBack: () => void;
   confirming: boolean;
 }) {
+  const spin = useDelayedBusy(confirming);
   const used = new Map<string, number>();
   for (const v of Object.values(mapping)) if (v.target) used.set(v.target, (used.get(v.target) ?? 0) + 1);
   const missingRequired = REQUIRED.filter((t) => !used.has(t));
@@ -224,7 +226,7 @@ export function MappingStep({
             Start over
           </Button>
           <Button size="sm" onClick={onConfirm} disabled={!canConfirm || confirming} className="flex-1 md:flex-none">
-            {confirming ? <Loader2 className="animate-spin" /> : null}
+            {spin ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : null}
             {confirming ? "Normalising…" : "Confirm & normalise"}
           </Button>
         </div>

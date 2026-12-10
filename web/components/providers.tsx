@@ -42,7 +42,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <BrandProvider>
           <MotionConfig reducedMotion="user">
-            <TooltipProvider delayDuration={150} skipDelayDuration={400}>
+            <TooltipProvider delayDuration={500} skipDelayDuration={300}>
               {/* usePathname() needs a Suspense boundary under Cache Components. */}
               <Suspense fallback={null}>
                 <Starfield />

@@ -71,10 +71,16 @@ export function TrendChart({ hasRevenue }: { hasRevenue: boolean | undefined }) 
             hasRevenue === undefined ? (
               <div className="h-8 w-80 max-w-full" aria-hidden />
             ) : (
-            <Tabs value={m.key} onValueChange={setMetric} className="max-w-full overflow-x-auto">
+            // Illusion of completeness: on a phone the row runs to the card's edge, so the last tab
+            // is visibly cut (a sign there is more), and a swipe snaps to whole tabs.
+            <Tabs
+              value={m.key}
+              onValueChange={setMetric}
+              className="-mr-4 max-w-[calc(100%+1rem)] snap-x snap-mandatory overflow-x-auto pr-4 sm:mr-0 sm:max-w-full sm:pr-0"
+            >
               <TabsList className="h-8">
                 {metrics.map((x) => (
-                  <TabsTrigger key={x.key} value={x.key} className="px-2.5 text-xs">
+                  <TabsTrigger key={x.key} value={x.key} className="snap-start px-2.5 text-xs">
                     {x.label}
                   </TabsTrigger>
                 ))}

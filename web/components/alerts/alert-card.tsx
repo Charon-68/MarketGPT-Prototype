@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatDate, formatMoney, PLATFORM_LABEL } from "@/lib/format";
+import { EASE, EASE_IN } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import { AlertChart } from "./alert-chart";
@@ -34,7 +35,17 @@ function goodDirection(a: Alert) {
   return (a.tone === "good") === (a.direction === "up") ? "up" : "down";
 }
 
-export function AlertCard({ alert: a, showClient, index }: { alert: Alert; showClient: boolean; index: number }) {
+export function AlertCard({
+  alert: a,
+  showClient,
+  index,
+  ref,
+}: {
+  alert: Alert;
+  showClient: boolean;
+  index: number;
+  ref?: React.Ref<HTMLDivElement>;
+}) {
   const platform = PLATFORM_LABEL[a.platform] ?? a.platform;
   const KindIcon = a.kind === "shift" ? TrendingUp : Activity;
   const stake = a.money_at_stake ?? 0;
@@ -42,7 +53,16 @@ export function AlertCard({ alert: a, showClient, index }: { alert: Alert; showC
     a.metric === "spend" ? (a.direction === "up" ? "Extra spend vs baseline" : "Underspend vs baseline") : a.tone === "good" ? "Upside vs baseline" : "Money at stake";
 
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index, 8) * 0.035, duration: 0.25 }}>
+    // Object constancy: when the severity filter changes, cards that stay slide to their new
+    // places (layout="position"); cards that go leave fast with ease-in.
+    <motion.div
+      ref={ref}
+      layout="position"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.12, ease: EASE_IN } }}
+      transition={{ delay: Math.min(index, 8) * 0.035, duration: 0.25, layout: { duration: 0.3, ease: EASE.out } }}
+    >
       <Card className={cn("glass-specular relative gap-0 py-0", a.expected && "bg-card/60")} aria-labelledby={`alert-${a.id}-title`}>
         <div className="relative flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="absolute inset-y-0 left-0 w-0.5" style={{ background: SEVERITY[a.severity]?.color }} aria-hidden />

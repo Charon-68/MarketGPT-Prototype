@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { BellOff, Bot, DatabaseZap, Eye, Info } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import { parseAsBoolean, parseAsStringLiteral, useQueryStates } from "nuqs";
 
 import { PageHeader } from "@/components/app/page-header";
@@ -151,7 +152,11 @@ export function AlertsView() {
             </div>
           </Card>
         ) : (
-          shown.map((a, i) => <AlertCard key={a.id} alert={a} showClient={all} index={i} />)
+          <AnimatePresence mode="popLayout" initial={false}>
+            {shown.map((a, i) => (
+              <AlertCard key={a.id} alert={a} showClient={all} index={i} />
+            ))}
+          </AnimatePresence>
         )}
       </div>
     </div>

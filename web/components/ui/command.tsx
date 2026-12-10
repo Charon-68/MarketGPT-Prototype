@@ -35,7 +35,7 @@ function Command({
 
 function CommandDialog({
   title = "Command Palette",
-  description = "Search for a command to run...",
+  description = "Search for a command to run…",
   children,
   className,
   showCloseButton = false,
@@ -50,7 +50,7 @@ function CommandDialog({
     <Dialog {...props}>
       <DialogContent
         className={cn(
-          "glass-specular top-1/3 translate-y-0 overflow-hidden rounded-2xl! p-0 duration-75 data-open:[--tw-enter-scale:1]! data-closed:[--tw-exit-scale:1]!",
+          "cmdk-dialog glass-specular top-1/3 translate-y-0 overflow-hidden rounded-2xl! p-0 duration-75 data-open:[--tw-enter-scale:1]! data-closed:[--tw-exit-scale:1]!",
           className
         )}
         showCloseButton={showCloseButton}

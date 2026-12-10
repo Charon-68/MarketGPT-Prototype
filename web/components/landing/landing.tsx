@@ -11,6 +11,7 @@ import { HoloCard } from "@/components/landing/holo-card";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { Pillars } from "@/components/landing/pillars";
 import { Reveal } from "@/components/landing/reveal";
+import { InkStatement, RotatingWord, StrikeReplace } from "@/components/landing/text-effects";
 import { Button } from "@/components/ui/button";
 import { BRAND_PRESETS, FONT_STACKS } from "@/lib/brand";
 import { EASE } from "@/lib/motion";
@@ -34,6 +35,12 @@ export function Landing() {
         <Nav />
         <Hero />
         <Problem />
+        <section aria-label="Why it matters" className="mx-auto max-w-5xl px-4 pt-4 pb-20 sm:px-6 sm:pb-28">
+          <InkStatement
+            text="Your clients will ask where a number came from. Now every number has an answer."
+            className="text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+          />
+        </section>
         <section id="product" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-8 pb-20 sm:px-6 sm:pt-12 sm:pb-28">
           <SectionHead
             kicker="What it does"
@@ -49,6 +56,12 @@ export function Landing() {
               kicker="How it works"
               title="From messy exports to a verified sentence."
               body="The model never computes a number. It decides what to ask; deterministic SQL answers; a verifier checks the prose before anyone reads it."
+            />
+            <StrikeReplace
+              className="-mt-4 mb-10 sm:-mt-6 sm:mb-12"
+              before="Monday: three exports, one spreadsheet, a deck pasted by hand"
+              after="One verified answer."
+              srText="Instead of the Monday routine of three exports, one spreadsheet and a deck pasted by hand: one verified answer."
             />
             <HowItWorks />
             <Reveal className="mt-14 sm:mt-16">
@@ -154,9 +167,16 @@ function Hero() {
           <motion.h1 style={textFade} className="mt-6 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
             The AI analyst for agencies that <span className="text-gradient-brand">never makes up a number.</span>
           </motion.h1>
+          <motion.div style={textFade}>
+            <RotatingWord
+              prefix="Ask about"
+              words={["spend", "ROAS", "anomalies", "pacing"]}
+              className="text-foreground/80 mt-4 text-lg sm:text-xl"
+            />
+          </motion.div>
           <motion.p
             style={textFade}
-            className="text-muted-foreground mx-auto mt-5 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg"
+            className="text-muted-foreground mx-auto mt-4 max-w-2xl text-base leading-relaxed text-pretty sm:text-lg"
           >
             MarketGPT unifies Meta, Google Ads and TikTok into one checked warehouse, answers questions in plain English, and
             binds every figure it writes to the SQL that produced it.

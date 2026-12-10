@@ -46,7 +46,7 @@ export function AdvisorEvalCard({ data }: { data: AdvisorEval }) {
         </div>
 
         <div className="overflow-x-auto">
-          <div className="min-w-[300px]">
+          <div className="min-w-[280px]">
             {fits.map((f) => (
               <FitRow key={`${f.client_id}-${f.platform}`} f={f} x={x} />
             ))}

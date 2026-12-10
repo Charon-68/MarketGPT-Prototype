@@ -15,10 +15,12 @@ export function useScopedHref() {
       const v = sp.get(k);
       if (v) keep.set(k, v);
     }
-    const [path, existing] = href.split("?");
+    // The query goes before any #hash, or the browser reads it as part of the hash.
+    const [beforeHash, hash] = href.split("#");
+    const [path, existing] = beforeHash.split("?");
     if (existing) new URLSearchParams(existing).forEach((v, k) => keep.set(k, v));
     const q = keep.toString();
-    return q ? `${path}?${q}` : path;
+    return `${path}${q ? `?${q}` : ""}${hash !== undefined ? `#${hash}` : ""}`;
   };
 }
 

@@ -2,6 +2,7 @@
 
 import { ExternalLink, Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { NAV_DATA, NAV_MAIN, type NavItem } from "@/components/app/nav";
 import { ScopedLink } from "@/components/app/scoped-link";
@@ -20,9 +21,14 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { onReportAdded } from "@/lib/report-additions";
+import { cn } from "@/lib/utils";
 
 function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
   const pathname = usePathname();
+  // Change blindness: when the copilot adds to the report, carry the eye to the Report item.
+  const [pop, setPop] = useState(false);
+  useEffect(() => onReportAdded(() => setPop(true)), []);
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
@@ -31,7 +37,11 @@ function NavGroup({ label, items }: { label: string; items: NavItem[] }) {
           {items.map((item) => {
             const active = item.href === "/workspace" ? pathname === "/workspace" : pathname.startsWith(item.href);
             return (
-              <SidebarMenuItem key={item.href}>
+              <SidebarMenuItem
+                key={item.href}
+                className={cn(item.href === "/workspace/reports" && pop && "nav-pop origin-left")}
+                onAnimationEnd={() => setPop(false)}
+              >
                 <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
                   <ScopedLink href={item.href}>
                     <item.icon />
