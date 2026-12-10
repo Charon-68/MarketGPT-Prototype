@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, Link2, ListChecks, Loader2, Printer, RefreshCw, Sparkles } from "lucide-react";
+import { CircleAlert, Link2, ListChecks, Printer, RefreshCw, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -16,9 +16,11 @@ import { ModeBadge, VerificationBadge } from "@/components/reports/report-meta";
 import { delta, kpisFor, type Report, type ReportSection } from "@/components/reports/types";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/app/error-state";
+import { MorphButton } from "@/components/app/morph-button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { CopilotAdditions } from "@/components/reports/copilot-additions";
 import { useScope } from "@/hooks/use-scope";
 import { apiGet, qs } from "@/lib/api";
 import { formatMetric, formatRange, PLATFORM_LABEL } from "@/lib/format";
@@ -30,13 +32,14 @@ export function ReportView() {
   const key = ["report", client];
   const { data, isLoading, error, refetch } = useQuery({ queryKey: key, queryFn: () => apiGet<Report>(`/api/report${qs({ client })}`) });
   const [regenerating, setRegenerating] = useState(false);
-  const [copying, setCopying] = useState(false);
 
   const regenerate = async () => {
+    let ok = false;
     setRegenerating(true);
     try {
       const r = await apiGet<Report>(`/api/report${qs({ client, refresh: 1 })}`);
       qc.setQueryData(key, r);
+      ok = true;
       toast.success("Report regenerated", {
         description: r.mode === "ai" ? "Fresh AI draft, re-verified." : "Rebuilt from the latest warehouse facts (template mode).",
       });
@@ -45,6 +48,7 @@ export function ReportView() {
     } finally {
       setRegenerating(false);
     }
+    return ok;
   };
 
   return (
@@ -65,22 +69,21 @@ export function ReportView() {
         actions={
           <>
             <SqlSheet sql={data ? Object.values(data.sql) : undefined} />
-            <Button variant="outline" size="sm" onClick={regenerate} disabled={regenerating || !data}>
-              {regenerating ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <RefreshCw />}
-              {regenerating ? "Regenerating…" : "Regenerate report"}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={copying}
-              onClick={async () => {
-                setCopying(true);
-                await copyPortalLink(client, data?.client.name);
-                setCopying(false);
-              }}
-            >
-              {copying ? <Loader2 className="animate-spin" /> : <Link2 />} Copy client portal link
-            </Button>
+            <MorphButton
+              icon={<RefreshCw />}
+              label="Regenerate report"
+              busyLabel="Regenerating…"
+              doneLabel="Report regenerated"
+              run={regenerate}
+              disabled={!data}
+            />
+            <MorphButton
+              icon={<Link2 />}
+              label="Copy client portal link"
+              busyLabel="Copying…"
+              doneLabel="Link copied"
+              run={() => copyPortalLink(client, data?.client.name)}
+            />
             <Button size="sm" asChild>
               <a href={`/report/${client}/print`} target="_blank" rel="noreferrer">
                 <Printer /> Print / PDF
@@ -129,11 +132,14 @@ function ReportBody({ report, regenerating }: { report: Report; regenerating: bo
               markdown={report.headline.markdown}
               facts={report.facts}
               currency={ccy}
+              marker="draw"
               className="text-xl leading-relaxed font-semibold tracking-tight text-balance sm:text-2xl sm:leading-relaxed"
             />
           </motion.div>
         </div>
       </Card>
+
+      <CopilotAdditions client={report.client.client_id} />
 
       {/* KPI tiles */}
       <div className={cn("grid grid-cols-2 gap-3 md:grid-cols-3", defs.length >= 6 ? "lg:grid-cols-6" : "lg:grid-cols-5")}>

@@ -6,13 +6,26 @@ import { useRef, useState } from "react";
 import { SqlBlock } from "@/components/app/sql-sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
+import { ScrambleText } from "./scramble-text";
 import type { Fact } from "./types";
 
 /**
  * A number in the answer that came out of SQL. Hover (or tap / focus + Enter) to see
  * its label, raw value and the query that produced it.
  */
-export function FactChip({ display, fact, factId }: { display: React.ReactNode; fact?: Fact; factId: string }) {
+export function FactChip({
+  display,
+  fact,
+  factId,
+  decodeKey,
+}: {
+  display: React.ReactNode;
+  fact?: Fact;
+  factId: string;
+  /** When set, the chip's text decodes into its value once (newest verified answer only). */
+  decodeKey?: string;
+}) {
+  const text = typeof display === "string" ? display : Array.isArray(display) && display.every((d) => typeof d === "string") ? display.join("") : null;
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hover = (v: boolean, delay: number) => {
@@ -36,7 +49,7 @@ export function FactChip({ display, fact, factId }: { display: React.ReactNode; 
           onPointerLeave={leave}
           className="tabular hit-area text-foreground relative decoration-brand/50 hover:bg-brand/12 focus-visible:ring-ring/60 data-[state=open]:bg-brand/15 -mx-0.5 inline cursor-help rounded-[5px] bg-[color-mix(in_oklch,var(--brand)_9%,transparent)] px-1 py-px font-medium underline decoration-dotted underline-offset-[3px] outline-none focus-visible:ring-2"
         >
-          {display}
+          {decodeKey && text ? <ScrambleText text={text} playKey={`${decodeKey}:${factId}`} /> : display}
           <span className="sr-only"> ({fact?.label ?? factId}; show source)</span>
         </button>
       </PopoverTrigger>

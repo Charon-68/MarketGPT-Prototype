@@ -8,6 +8,7 @@ import { DUR, EASE } from "@/lib/motion";
 import { useStill } from "@/lib/use-still";
 import { cn } from "@/lib/utils";
 
+import { AddToReport } from "./add-to-report";
 import { AnswerChart } from "./answer-chart";
 import { AnswerMarkdown } from "./answer-markdown";
 import { ToolCallCard } from "./tool-call-card";
@@ -69,7 +70,7 @@ export function TurnView({
             </div>
           )}
 
-          {a && <Answer a={a} elapsedMs={turn.elapsedMs} onAsk={onAsk} isLast={isLast} />}
+          {a && <Answer a={a} turnId={turn.id} question={turn.question} elapsedMs={turn.elapsedMs} onAsk={onAsk} isLast={isLast} />}
 
           {turn.error && <TurnError turn={turn} recorded={recorded} onAsk={onAsk} />}
         </div>
@@ -78,17 +79,37 @@ export function TurnView({
   );
 }
 
-function Answer({ a, elapsedMs, onAsk, isLast }: { a: CopilotAnswer; elapsedMs?: number; onAsk: (q: string, live?: boolean) => void; isLast: boolean }) {
+function Answer({
+  a,
+  turnId,
+  question,
+  elapsedMs,
+  onAsk,
+  isLast,
+}: {
+  a: CopilotAnswer;
+  turnId: string;
+  question: string;
+  elapsedMs?: number;
+  onAsk: (q: string, live?: boolean) => void;
+  isLast: boolean;
+}) {
   const u = a.usage;
   const tokens = u ? u.input_tokens + u.output_tokens : 0;
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="space-y-4">
-      <AnswerMarkdown markdown={a.answer_markdown || a.answer} facts={a.facts} />
+      {/* Newest verified answer only: its chips decode into their SQL values beside the Verified sweep. */}
+      <AnswerMarkdown
+        markdown={a.answer_markdown || a.answer}
+        facts={a.facts}
+        decodeKey={isLast && a.verification.status === "verified" ? turnId : undefined}
+      />
 
       {a.chart && a.chart.type !== "none" && <AnswerChart spec={a.chart} calls={a.calls} currency={a.currency} />}
 
       <div className="flex flex-wrap items-center gap-2">
         <VerificationBadge v={a.verification} celebrate={isLast} />
+        <AddToReport a={a} id={turnId} question={question} />
         {a.replayed ? (
           <span className="border-border text-muted-foreground inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-xs" title="A recorded answer replayed with the same tool calls; numbers are from the warehouse at record time">
             <PlayCircle className="size-3.5" aria-hidden /> Replayed · recorded

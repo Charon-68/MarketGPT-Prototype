@@ -364,3 +364,65 @@ Accessibility: 100 on the landing; 94–95 on the workspace (the known Radix tab
 - `screenshots.sh` re-run.
 
 A frame mid-roll couldn't be captured: the pane throttles timers when not focused. The roll is verified from DOM samples.
+
+## 2026-12-10, session 3 continued (machine clock ~06:45): craft pass (`feat/ui-craft`)
+
+**Setup.** The four design skills were moved from `docs/design-skills/*.md` to `.claude/skills/<name>/SKILL.md`, and `docs/design-skills/` was deleted.
+
+**Third-party tools.** I read each repo's source and ran none of them.
+- `vercel-labs/agent-skills` `web-design-guidelines` is a single Markdown rules file (pinned SHA-256 matches). I applied it by reading. It found the `transition-all` uses and one "...".
+- `pbakaus/impeccable` is a skill whose launcher downloads a prebuilt engine binary (checksum-pinned) and installs edit hooks. That is held for the user's OK.
+- `chrome-devtools-mcp` needs an MCP config change. By default it collects usage statistics and sends trace URLs to CrUX; both have opt-out flags. Its `lighthouse_audit` tool excludes performance, so mobile performance would come from its trace and insight tools. The exact command is handed to the user.
+
+**Built** (details in `docs/DESIGN.md` → "Craft pass"):
+- Five text effects: scramble decode on fact chips, rotating word, strike and replace, report marker, scroll-inked statement.
+- Fast-closing overlays.
+- Spinner delay everywhere.
+- Tooltip delays of 500/300ms.
+- Sliding alerts and campaign rows.
+- A morphing Regenerate / Copy link button.
+- A 65% dark scrim.
+- "Add to report" with a Reports nav pop and a live announcement.
+- A sticky campaign header.
+- An honest copilot replay.
+- A trend tab row that shows it scrolls.
+
+**What broke / what I found:**
+- **The rotating word's width animation caused layout shifts** (0.0002–0.0003 per word, measured with a PerformanceObserver). I rebuilt it so the slot's box never changes and the line re-centres with a transform.
+- **"Add to report" didn't exist.** The change-blindness item assumes the copilot can add to the report, so I built the smallest honest version: verified answers only, stored in the browser per client, shown on the report and in print.
+- **`ScopedLink` appended the scope query after a `#hash`**, so the new "In this week's report" link dropped the client. Fixed for all links.
+- **Labour illusion was being broken by the API.** `_replay` in `api/app/ai/copilot.py` slept about 0.9s or more per answer under made-up step names. The sleeps are gone, and the status names the one real step. 159 API tests pass.
+- **The trend metric tabs ended exactly on a tab boundary at 375px**, so "CPA" was fully hidden with no cue. The row now bleeds to the card edge and snaps.
+- **The strike-and-replace stayed in its "from" state under `?static`** when it was never scrolled into view (seen in an off-screen frame). Still frames now animate straight to the end state.
+- **The report marker would have vanished on paper** for anyone using the dark theme: screen blend on a white page. Print now always uses the light, multiplied marker.
+- **The scroll-reveal statement failed colour contrast** (1.4:1 at the skill's 0.16 ink; landing accessibility dropped to 96). It now starts at 0.5 ink, and the landing is back to 100.
+- **The sticky header couldn't stick inside the card's `overflow-hidden` or the table's `overflow-x-auto`.** The card now uses `overflow-clip`, and the table box stops scrolling from `lg` up. Phones keep the sideways scroll, where sticky to the page isn't possible.
+- **Two small overflows, both already on `main`:**
+  - the print platform table was 1.5px too wide at 375px (now scrolls);
+  - the evals fit chart had a 4px phantom scroll.
+
+**Measured** (local prod build, Lighthouse 12):
+| Page | Desktop | Mobile (simulated) |
+|---|---|---|
+| `/` | 99, CLS 0, a11y 100 | 79, CLS 0 |
+| `/workspace?client=lumen` | 93, CLS 0, a11y 95 | 73, CLS 0 |
+
+- The workspace accessibility flag is the known Radix tabs `aria-controls` one.
+- Mobile performance is still below 90, as in the earlier passes.
+
+**Checked in the browser:**
+- every page at 375, 768 and 1280 px, dark and light, with no horizontal overflow;
+- `?static`: the rotating word rests on "spend.", the strike is finished, the ink is full;
+- print: marker static, additions shown, no overflow at 375px;
+- sr-only text for all four split-text elements (read once);
+- decode ends on the exact SQL strings, with accessible names of value plus label;
+- campaign rows carry transforms mid-sort;
+- alert cards slide and settle on a filter change;
+- the header sticks at 56px with a solid background;
+- morph timeline: label at 45ms, circle and spinner at 333ms, check at 593ms, springs back at 839ms, idle at 2.2s;
+- ⌘K 120ms ease-out in, 50ms ease-in out, with a 65% scrim;
+- Add to report → nav pop, live message, report section.
+
+**Not verified directly:**
+- **OS reduced motion.** The browser pane can't emulate it. Each effect uses the same `useStill()` branch as `?static`, and the CSS reduced-motion list mirrors the `html.static-motion` list. I checked both by reading the code.
+- **Mid-animation frames.** The pane throttles animation frames to about 350ms when it isn't focused, so intermediate states were sampled from the DOM, not filmed.

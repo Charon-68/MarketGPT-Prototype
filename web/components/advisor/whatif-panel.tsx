@@ -210,7 +210,7 @@ function DeltaBar({ value, marker, scale, showMarker }: { value: number; marker:
     <div className="bg-muted relative mt-2 h-1.5 rounded-full" aria-hidden>
       <div className="absolute top-[-3px] bottom-[-3px] left-1/2 w-px bg-[var(--chart-axis)]" />
       <div
-        className="absolute inset-y-0 rounded-full transition-all duration-200"
+        className="absolute inset-y-0 rounded-full transition-[left,width] duration-200"
         style={{
           left: value >= 0 ? "50%" : `${50 - w}%`,
           width: `${w}%`,

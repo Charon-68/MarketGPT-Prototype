@@ -7,6 +7,7 @@ import { SqlBlock } from "@/components/app/sql-sheet";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { formatRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useDelayedBusy } from "@/hooks/use-delayed-busy";
 
 import { columnLabel, formatCell, prettyToolName } from "./columns";
 import type { Step } from "./types";
@@ -42,6 +43,7 @@ export function ToolCallCard({ step, currency, index }: { step: Step; currency: 
   const [open, setOpen] = useState(false);
   const r = step.result;
   const pending = !r;
+  const spin = useDelayedBusy(pending);
   const failed = !!r?.error;
   const rows = r?.rows ?? [];
   const cols = r?.columns ?? [];
@@ -62,7 +64,7 @@ export function ToolCallCard({ step, currency, index }: { step: Step; currency: 
           )}
         >
           {pending ? (
-            <Loader2 className="size-3 animate-spin" aria-hidden />
+            spin && <Loader2 className="size-3 animate-spin motion-reduce:animate-none" aria-hidden />
           ) : failed ? (
             <AlertTriangle className="size-3" aria-hidden />
           ) : (

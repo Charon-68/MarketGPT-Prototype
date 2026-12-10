@@ -4,6 +4,7 @@ import { Check, ExternalLink, ImageUp, Link2, Loader2, RotateCcw, Trash2 } from 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { MorphButton } from "@/components/app/morph-button";
 import { PageHeader } from "@/components/app/page-header";
 import { clientColor } from "@/components/app/topbar";
 import { useBrand } from "@/components/brand/brand-provider";
@@ -20,6 +21,7 @@ import { useClients } from "@/hooks/use-api";
 import { type Brand, BRAND_PRESETS, type BrandFont, DEFAULT_BRAND, FONT_STACKS } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 import { shake } from "@/lib/shake";
+import { useDelayedBusy } from "@/hooks/use-delayed-busy";
 
 const FONT_LABEL: Record<BrandFont, string> = { inter: "Inter", geist: "Geist", manrope: "Manrope", serif: "Fraunces (serif)" };
 const MAX_LOGO_BYTES = 400_000;
@@ -73,7 +75,7 @@ export function SettingsView() {
                     type="button"
                     onClick={() => setBrand({ ...p })}
                     className={cn(
-                      "group bg-background/40 hover:bg-muted/50 relative min-w-0 overflow-hidden rounded-xl border p-2 text-left transition-all sm:p-3",
+                      "group bg-background/40 hover:bg-muted/50 relative min-w-0 overflow-hidden rounded-xl border p-2 text-left transition-[background-color,box-shadow] sm:p-3",
                       active && "ring-2 ring-[var(--brand)]",
                     )}
                     style={{ fontFamily: FONT_STACKS[p.font] }}
@@ -244,6 +246,7 @@ function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | n
   const row = useRef<HTMLDivElement>(null);
   const [tooLarge, setTooLarge] = useState(false);
   const [reading, setReading] = useState(false);
+  const spin = useDelayedBusy(reading);
   return (
     <div className="space-y-1.5">
       <Label>Logo</Label>
@@ -257,7 +260,7 @@ function LogoField({ brand, onChange }: { brand: Brand; onChange: (v: string | n
           )}
         </div>
         <Button variant="outline" size="sm" onClick={() => input.current?.click()} disabled={reading}>
-          {reading ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <ImageUp />}
+          {spin ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <ImageUp />}
           {reading ? "Reading logo…" : brand.logoDataUrl ? "Replace logo" : "Upload logo"}
         </Button>
         {brand.logoDataUrl && (
@@ -356,19 +359,24 @@ function PortalLinks() {
               >
                 <ExternalLink /> <span className="hidden sm:inline">Open</span>
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={busy === c.client_id}
-                onClick={async () => {
+              <MorphButton
+                icon={<Link2 />}
+                label={
+                  <>
+                    Copy<span className="hidden sm:inline"> link</span>
+                  </>
+                }
+                busyLabel="Copying…"
+                doneLabel="Copied"
+                run={async () => {
                   setBusy(c.client_id);
-                  await copyPortalLink(c.client_id, c.name);
-                  setBusy(null);
+                  try {
+                    return await copyPortalLink(c.client_id, c.name);
+                  } finally {
+                    setBusy(null);
+                  }
                 }}
-              >
-                {busy === c.client_id ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <Link2 />}
-                {busy === c.client_id ? "Copying…" : <>Copy<span className="hidden sm:inline"> link</span></>}
-              </Button>
+              />
             </div>
           </li>
         ))}

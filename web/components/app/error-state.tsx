@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useDelayedBusy } from "@/hooks/use-delayed-busy";
 
 /**
  * One error card for every view: what happened in plain words, the technical message in muted
@@ -26,6 +27,8 @@ export function ErrorState({
 }) {
   const [retrying, setRetrying] = useState(false);
   const message = error instanceof Error ? error.message : String(error ?? "Unknown error");
+
+  const spin = useDelayedBusy(retrying);
 
   async function retry() {
     setRetrying(true);
@@ -50,7 +53,7 @@ export function ErrorState({
         <p className="text-muted-foreground mt-1 font-mono text-xs break-words">{message}</p>
       </div>
       <Button variant="outline" size="sm" onClick={retry} disabled={retrying} className="shrink-0">
-        {retrying ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : <RotateCw aria-hidden />}
+        {spin ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : <RotateCw aria-hidden />}
         {retrying ? "Retrying…" : "Try again"}
       </Button>
     </Card>

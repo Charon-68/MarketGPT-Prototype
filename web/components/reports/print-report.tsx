@@ -10,6 +10,7 @@ import { FactMarkdown, factSource, formatFact } from "@/components/reports/fact-
 import { delta, kpisFor, type Report, type ReportSection } from "@/components/reports/types";
 import { apiGet, qs } from "@/lib/api";
 import { deltaTone, formatDate, formatDelta, formatMetric, formatRange, PLATFORM_LABEL } from "@/lib/format";
+import { PrintCopilotAdditions } from "@/components/reports/copilot-additions";
 
 /**
  * Print theme: white paper whatever the app theme is. Tokens are re-pointed at light
@@ -128,6 +129,7 @@ function PrintBody({ report }: { report: Report }) {
           currency={ccy}
           variant="plain"
           footnotes={notes}
+          marker="static"
           className="text-[22px] leading-snug font-semibold tracking-tight text-balance"
         />
         <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[var(--muted-foreground)]">
@@ -163,9 +165,12 @@ function PrintBody({ report }: { report: Report }) {
         <PrintSection title="Recommended next steps" items={report.next_steps} report={report} notes={notes} accent="var(--brand)" numbered />
       </div>
 
+      <PrintCopilotAdditions client={report.client.client_id} currency={ccy} />
+
       {/* Platforms */}
       <section className="avoid-break mt-7">
         <h2 className="mb-2 text-[11px] font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">By platform, this week</h2>
+        <div className="overflow-x-auto">
         <table className="w-full border-collapse text-[12px]">
           <thead>
             <tr className="border-b text-left text-[11px] text-[var(--muted-foreground)]">
@@ -193,6 +198,7 @@ function PrintBody({ report }: { report: Report }) {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
 
       {/* Sources */}

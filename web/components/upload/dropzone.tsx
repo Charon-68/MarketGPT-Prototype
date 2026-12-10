@@ -8,6 +8,7 @@ import { SAMPLES } from "@/components/upload/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useDelayedBusy } from "@/hooks/use-delayed-busy";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -22,6 +23,7 @@ export function Dropzone({
   busy: boolean;
   busyLabel?: string;
 }) {
+  const spin = useDelayedBusy(busy);
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -66,7 +68,7 @@ export function Dropzone({
               over && "scale-110 border-[var(--brand)]",
             )}
           >
-            {busy ? <Loader2 className="size-5 animate-spin" /> : <UploadCloud className="size-5" />}
+            {spin ? <Loader2 className="size-5 animate-spin motion-reduce:animate-none" /> : <UploadCloud className="size-5" />}
           </div>
           <div className="text-base font-medium">{busy ? (busyLabel ?? "Reading your file…") : over ? "Drop to upload" : "Drop a CSV export here"}</div>
           <p className="text-muted-foreground mt-1 max-w-md text-sm">

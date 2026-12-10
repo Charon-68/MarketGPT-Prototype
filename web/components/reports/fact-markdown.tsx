@@ -34,6 +34,7 @@ export function FactMarkdown({
   currency,
   variant = "chip",
   footnotes,
+  marker,
   className,
 }: {
   markdown: string;
@@ -42,10 +43,16 @@ export function FactMarkdown({
   variant?: "chip" | "plain";
   /** plain variant: fact id -> footnote number, rendered as a superscript source reference */
   footnotes?: Record<string, number>;
+  /** Marker highlight behind the text: "draw" pens it in once, "static" shows it finished (print). */
+  marker?: "draw" | "static";
   className?: string;
 }) {
   const components: Components = {
-    p: ({ children }) => <span className="block">{children}</span>,
+    p: ({ children }) => (
+      <span className="block">
+        {marker ? <span className={cn("marker", marker === "draw" && "marker-draw")}>{children}</span> : children}
+      </span>
+    ),
     code: ({ children }) => (
       <span className={cn("font-medium", variant === "chip" && "bg-muted/70 rounded px-1 py-px text-[0.92em]")}>{children}</span>
     ),

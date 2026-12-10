@@ -7,12 +7,13 @@ import { FactChip } from "./fact-chip";
 import type { Fact } from "./types";
 
 /** Markdown answer where `[value](#fact:id)` links become fact chips (api/app/ai/render.py). */
-export function AnswerMarkdown({ markdown, facts }: { markdown: string; facts: Record<string, Fact> }) {
+/** `decodeKey`: set only for the newest verified answer; its chips decode once (keyed by it). */
+export function AnswerMarkdown({ markdown, facts, decodeKey }: { markdown: string; facts: Record<string, Fact>; decodeKey?: string }) {
   const components: Components = {
     a({ href, children }) {
       if (href?.startsWith("#fact:")) {
         const id = decodeURIComponent(href.slice("#fact:".length));
-        return <FactChip display={children} fact={facts[id]} factId={id} />;
+        return <FactChip display={children} fact={facts[id]} factId={id} decodeKey={decodeKey} />;
       }
       return (
         <a href={href} target="_blank" rel="noreferrer" className="text-brand underline underline-offset-2">
