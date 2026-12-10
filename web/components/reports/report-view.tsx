@@ -56,11 +56,17 @@ export function ReportView() {
       <PageHeader
         eyebrow={data ? `${data.client.name} · weekly report` : "Weekly report"}
         title="Weekly client report"
+        // Two lines below lg (the comparison gets its own line), reserved before the data arrives.
+        descriptionClassName="min-h-10 lg:min-h-5"
         description={
           data ? (
             <>
               Week of {formatRange(data.range)}
-              {data.compare_range && <span className="text-muted-foreground/85"> · compared with {formatRange(data.compare_range)}</span>}
+              {data.compare_range && (
+                <span className="text-muted-foreground/85 block lg:inline">
+                  <span className="hidden lg:inline"> · </span>compared with {formatRange(data.compare_range)}
+                </span>
+              )}
             </>
           ) : (
             " "
