@@ -2,11 +2,11 @@
 
 ## Status (keep this block current; it is the hand-off point)
 - **Current layer:** L3/L4 live on Gemini (ADR-024); demo cache partly recorded
-- **Last completed task:** Details pass (`feat/ui-details`, merged): OG link preview, shared ErrorState with retry, Reset brand + Undo, actionable empty states (⌘K can ask what was typed), bigger landing CTAs, copilot status swap, rolling KPI numbers, Verified sweep, honest wake-up bar, overview CLS 0 and the 375px overflow fix. Before that: the motion pass (`feat/ui-motion`) and the glass UI.
+- **Last completed task:** Craft pass (`feat/ui-craft`, merged): design skills in `.claude/skills/`, five text effects (fact-chip decode, rotating word, strike and replace, report marker, scroll-inked statement), fast-closing overlays, spinner delay, sliding alerts and campaign rows, morphing Regenerate/Copy buttons, Add to report with a Reports nav pop, sticky campaign header, honest copilot replay (no added delay). Before that: the details pass and the motion pass.
 - **Next task:** `cd api && uv run python -m app.ai.record_demo --missing-only` once the free-tier daily quota resets (or billing is on), commit `api/app/ai/demo_cache/`, then `make eval` (T4.2, needs ~100 calls, so it needs billing or several days), then prompt v2 (T4.4). Deployed (T0.5): https://market-gpt-prototype.vercel.app
 - **Branch:** `main`
 - **Blockers / waiting on user:** none for the demo. Optional: billing on the AI Studio key (free tier: 5 req/min, 20 req/day per model)
-- **Last updated:** 2026-12-10 ~05:15 machine clock (session 3)
+- **Last updated:** 2026-12-10 ~06:45 machine clock (session 3)
 
 How to work: take the next unchecked task, mark it `[~]` while working and `[x]` when its acceptance criteria pass, append to BUILD_LOG.md, then commit. When a layer's checkpoint passes, merge its branch into `main` with `--no-ff`, deploy, and update the Status block.
 

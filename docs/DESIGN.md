@@ -244,6 +244,78 @@ Gaps from a design-tips review, presentation only: the model still never compute
 - **Pending labels:** every mutation button reads "…ing" and is disabled while pending: "Regenerating…", "Reading logo…", "Copying…", "Retrying…" ("Normalising…" was already there).
 - **Specific labels:** "Regenerate report", "Upload logo" / "Replace logo", "Reset brand".
 
+## Craft pass (`feat/ui-craft`, 2026-12-10)
+
+**Method.** The four design skills now live in `.claude/skills/`:
+- `text-animations`
+- `ux-motion`
+- `ui-principles`
+- `ui-principles-3`
+
+They replace `docs/design-skills/`. The Vercel web-interface rules were applied by reading them (no tool run). Impeccable and the Chrome DevTools MCP were reviewed but not run (see BUILD_LOG).
+
+**Text effects.** Five effects, each played once, each with one reason. Every split-text element gives screen readers the full sentence once, from an sr-only span; the animated pieces are `aria-hidden`. (`aria-label` on a plain paragraph is ignored, so it can't carry the sentence.) Under reduced motion and `?static`, each one shows its final state.
+- **Scramble decode** (`copilot/scramble-text.tsx`).
+  - Applies only to the newest verified answer's fact chips; flagged answers don't decode.
+  - Slots appear 30ms apart, symbols swap every 45ms, letters lock 85ms apart, each with a 220ms accent flash.
+  - Each slot keeps the real character's width (laid out invisibly underneath), so nothing moves.
+  - Cosmetic only: the final string is the API's formatted SQL value. It plays once per page load.
+  - It runs beside the Verified sweep.
+- **Rotating word** under the hero h1: "Ask about spend / ROAS / anomalies / pacing."
+  - Holds each word 1.8s, rolls 350ms ease-in-out, makes one full cycle, and rests on "spend".
+  - `aria-live="off"`.
+  - The slot's width change is done as a transform: the slot's layout box never changes (a clip-path crops only top and bottom), and the line re-centres with translateX. A real width animation measured 0.0002–0.0003 layout shift per word, so this keeps CLS at 0.
+  - The h1 itself is untouched.
+- **Strike and replace** in How it works.
+  - "Monday: three exports, one spreadsheet, a deck pasted by hand" is struck through in the brand accent (350ms) and steps back (scale and fade to 45%).
+  - "One verified answer." then rises out of a 10px blur (450ms).
+  - No time-saving claims.
+- **Marker highlight** behind the report headline.
+  - A gradient band runs across line breaks (`box-decoration-break: slice`), so growing `background-size` draws it line by line (700ms ease-in-out).
+  - Blend: multiply in light, screen in dark. Print always uses the light marker multiplied into the page, shown finished.
+- **Scroll reveal** on one landing statement ("Your clients will ask where a number came from…").
+  - Uses CSS `animation-timeline: view()` inside `@supports`, so other browsers show full ink.
+  - Words start at **0.5** ink, not the skill's 0.16, so large text keeps 3:1 contrast at every scroll position (Lighthouse flagged 1.4:1).
+
+**UX principles:**
+- **Origin awareness:** every popover, dropdown, select, hover card and tooltip scales from `origin-(--radix-*-content-transform-origin)`. The trigger-aligned select has no entrance by design.
+- **Fast closing:** overlays enter in 180ms ease-out and leave in 70ms with `--ease-in` (cubic-bezier .7,0,.84,0), about 0.4× the entrance. Overrides:
+  - sheets 260/120ms;
+  - ⌘K 120/50ms with no scale (frequency of use);
+  - alert cards leave in 120ms ease-in.
+- **Spinner delay:** `useDelayedBusy` shows no spinner until 300ms of work, then keeps it at least 500ms. Labels ("Retrying…") and the disabled state still change at once. Used by every spinner: retry, regenerate, copy link, logo, upload, normalise, and copilot tool steps.
+- **Hover delay:** tooltips use `delayDuration 500`, `skipDelayDuration 300`. Fact-chip popovers keep their 150ms hover-open: they are the hover preview of a number, not a tooltip.
+- **Object constancy:**
+  - Alert cards slide to their new places when the severity filter changes (Motion `layout="position"`, 300ms ease-out; `popLayout` exits).
+  - Campaign rows slide when re-sorted.
+  - Under reduced motion, layout animation is off. Alert cards fade in and out instead, and the campaign body crossfades (re-keyed by the sort).
+- **Shape morphing** (`app/morph-button.tsx`) on "Regenerate report" and "Copy client portal link" (report and settings).
+  - After 300ms of work the button narrows into a circle around a spinner. It uses clip-path, so nothing beside it moves.
+  - It springs back (`--ease-lens`) with a check drawn in 180ms, then returns to its label after 1.6s.
+  - Work under 300ms skips the circle. Double submits are blocked, and `aria-busy` is set.
+- **Scrim:** dark-theme dialogs and sheets dim to 65%; light stays at 10% plus a blur. Menus, popovers and toasts get no scrim.
+- **Change blindness:**
+  - Verified copilot answers can be added to the client's report ("Add to report", stored in this browser like the brand). They show on the report and in print as "Added from the copilot", with their facts and SQL.
+  - Adding one pops the sidebar's Reports item once (1 → 1.16 → 1, 200ms) and announces "Added to this week's report." through `aria-live`.
+- **Sticky header:** the campaign table header sticks under the topbar with a solid `bg-card`, from `lg` up.
+  - The card uses `overflow-clip`, not `hidden`, because a hidden overflow would trap the sticky header.
+  - Below `lg` the table scrolls sideways in its own box, so the header can't stick to the page.
+- **Labour illusion:**
+  - Live copilot statuses already mapped one-to-one to real tool calls.
+  - The recorded-answer replay did not: it slept about 0.35s + 0.25s per step plus 0.3s, under "Planning the analysis" and "Writing the answer". It now says "Loading the recorded answer" and streams the recorded steps with no added delay.
+- **Illusion of completeness:** the only horizontal row on phones that isn't a table is the trend metric tabs. They ended exactly on a tab boundary, so "CPA" was hidden with no hint. The row now runs to the card edge (the last tab shows cut off) and snaps to whole tabs (`snap-x mandatory`).
+
+**Small fixes found on the way:**
+- `transition-all` is now explicit property lists (6 places).
+- "…" replaces "..." in the ⌘K description.
+- `ScopedLink` keeps `#hash` after the query string.
+- The evals fit chart lost a 4px phantom scroll.
+- The print platform table scrolls instead of overflowing 1.5px at 375px.
+
+**Tokens added:**
+- `--ease-in`, `--dur-exit`, `--dur-marker`, `--dur-strike`, `--dur-rise`, `--dur-pop`;
+- `EASE_IN` in `lib/motion.ts`.
+
 ## Credits
 
 Refraction technique: bilalgursen/liquid-glass (MIT) and the kube.io write-up on SVG displacement liquid glass. Interaction rules: Vercel Web Interface Guidelines, Emil Kowalski, Rauno Freiberg.
